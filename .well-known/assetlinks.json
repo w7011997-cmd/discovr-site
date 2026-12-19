@@ -1,0 +1,11 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.discovr.app",
+      "sha256_cert_fingerprints":
+        ["4E:A4:44:97:FC:C0:5B:06:69:B2:29:0F:82:D7:0E:86:D6:18:AF:A6:41:58:14:6D:13:E8:58:A7:21:E9:D6:FD"]
+    }
+  }
+]

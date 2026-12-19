@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Discovr</title>
+<meta name="description" content="Join me on Discovr, the app for Nigerian students.">
+<meta property="og:title" content="Join me on Discovr">
+<meta property="og:description" content="Chats, groups, posts and videos for Nigerian students. Free on Google Play.">
+<meta name="theme-color" content="#0a0812">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/"><i>D</i>Discovr</a>
+  <nav class="links"><a class="btn sm" href="https://play.google.com/store/apps/details?id=com.discovr.app">Get the app</a></nav>
+</div></header>
+
+<main class="wrap" id="view">
+  <div class="invite">
+    <h1>Page not found</h1>
+    <p class="lead">That page does not exist. Head back to the Discovr home page.</p>
+    <div class="cta"><a class="btn" href="/">Back to home</a></div>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <div class="foot">
+    <span>&copy; Discovr. Built by Peter Wisdom.</span>
+    <nav>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="mailto:support.discovr@gmail.com">Contact</a>
+    </nav>
+  </div>
+</div></footer>
+
+<script>
+(function () {
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.discovr.app';
+  var m = location.pathname.match(/^\/@([A-Za-z0-9_]{3,20})\/?$/);
+  if (!m) return;
+  var code = m[1].toLowerCase();
+  var view = document.getElementById('view');
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  function link(cls, href, text) {
+    var a = el('a', cls, text);
+    a.href = href;
+    return a;
+  }
+
+  document.title = '@' + code + ' invited you to Discovr';
+  var storeUrl = PLAY + '&referrer=' + encodeURIComponent('ref=' + code);
+  var openUrl = 'intent://discovr.site/@' + code + '#Intent;scheme=https;package=com.discovr.app;S.browser_fallback_url=' + encodeURIComponent(storeUrl) + ';end';
+
+  var box = el('div', 'invite');
+  box.appendChild(el('div', 'avatar', code.charAt(0).toUpperCase()));
+  box.appendChild(el('h1', '', '@' + code + ' invited you to Discovr'));
+  box.appendChild(el('p', 'lead', 'Chat with classmates, join groups, share posts and videos. Free on Google Play.'));
+
+  var cta = el('div', 'cta');
+  cta.appendChild(link('btn', storeUrl, 'Get it on Google Play'));
+  cta.appendChild(link('btn ghost', openUrl, 'I already have Discovr'));
+  box.appendChild(cta);
+
+  var cb = el('div', 'codebox');
+  cb.appendChild(document.createTextNode('Your invite code '));
+  cb.appendChild(el('b', '', code));
+  var copy = el('button', 'btn sm ghost', 'Copy');
+  copy.type = 'button';
+  copy.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () { copy.textContent = 'Copied'; });
+    }
+  });
+  cb.appendChild(copy);
+  box.appendChild(cb);
+  box.appendChild(el('p', 'meta', 'The code is filled in for you when you sign up. If it is empty, paste this one.'));
+
+  view.innerHTML = '';
+  view.appendChild(box);
+})();
+</script>
+</body>
+</html>
