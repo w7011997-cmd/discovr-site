@@ -321,6 +321,51 @@ button.opt{display:flex;align-items:center;gap:16px;margin:0;padding:14px 0;bord
 .verify .perk span{display:block;color:#B9A6E8;font-size:14px}
 .verify button{background:#fff;color:#1F1247;border-radius:30px}
 .verify small{display:block;margin-top:10px;text-align:center;color:#B9A6E8}
+.chead a{color:var(--light)}
+.chead.top{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.who2{display:flex;align-items:center;gap:10px;flex:1}
+.who2 b,.who2 small{display:block}
+.who2 b{color:var(--text)}
+.who2 small{color:#00CC88;font-size:12px}
+.convo{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.convo>div:nth-child(2){flex:1;min-width:0}
+.convo b,.convo span:not(.av){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.convo span:not(.av){color:var(--sub);font-size:14px}
+.convo .side{text-align:right;color:var(--sub)}
+.convo em{display:inline-block;background:var(--accent);color:#fff;border-radius:20px;padding:0 8px;font-style:normal;font-size:12px}
+.msgs{padding:8px 12px 110px}
+.day{text-align:center;color:var(--sub);font-size:12px;margin:14px 0}
+.msg-row{display:flex;align-items:center;gap:4px;margin:6px 0}
+.msg-row.mine{flex-direction:row-reverse}
+.bub{position:relative;max-width:78%;padding:8px 12px;border-radius:18px;background:var(--input);overflow-wrap:anywhere}
+.mine .bub{background:var(--accent);color:#fff}
+.bub p{margin:0;white-space:pre-wrap}
+.bub i{display:block;font-size:12px;opacity:.7}
+.bub small{display:block;text-align:right;font-size:11px;opacity:.65}
+.bub blockquote{margin:0 0 4px;padding:4px 8px;border-left:3px solid currentColor;font-size:13px;opacity:.8}
+.bub img,.bub video{display:block;max-width:100%;max-height:320px;border-radius:12px}
+.bub .sticker{width:140px}
+.bub audio{max-width:220px}
+.bub a{color:inherit;text-decoration:underline}
+.reacts{position:absolute;bottom:-10px;left:8px;background:var(--nav);color:var(--text);border-radius:20px;padding:0 6px;font-size:13px}
+button.dots{width:auto;margin:0;padding:4px;background:none;color:var(--sub)}
+.asks{position:fixed;left:0;right:0;bottom:80px;text-align:center;color:var(--sub);font-size:13px;pointer-events:none}
+.asks button{width:auto;margin:6px;pointer-events:auto}
+.asks button.no{background:var(--input);color:var(--text)}
+.asks span{display:block}
+.foot{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+.foot .line{display:flex;align-items:flex-end;gap:8px}
+.foot textarea{flex:1;min-height:46px;height:46px;padding:12px;border-radius:24px;resize:none}
+.foot button{width:46px;height:46px;flex:none;margin:0;padding:0;border-radius:50%}
+.quoting{display:flex;align-items:center;gap:8px;padding:4px 8px}
+.quoting div{flex:1;min-width:0;border-left:3px solid var(--accent);padding-left:8px}
+.quoting b,.quoting span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.quoting button{width:34px;height:34px}
+.modal.csheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.55)}
+.csheet .sheet{width:100%;max-width:600px;padding:12px 16px 24px;border-radius:24px 24px 0 0;background:var(--nav)}
+.csheet .emojis{display:flex;gap:6px}
+.csheet .emojis button{font-size:24px;padding:8px 0}
+.csheet button{background:var(--input);color:var(--text)}
 </style>
 </head>
 <body>
@@ -550,7 +595,7 @@ async function profile(id) {
       actions.push(main)
     }
     actions.push(follow(id))
-    if (friends) actions.push(el("a", { className: "msg", href: "#soon/chat", title: "Message" }, icon("chat")))
+    if (friends) actions.push(el("a", { className: "msg", href: "#chat/" + id, title: "Message" }, icon("chat")))
   }
 
   let referral = null
@@ -991,7 +1036,7 @@ async function directory() {
     const request = incoming.find(r => r.sender_id === u.id)
     let actions
     if (u.is_system_account) actions = [follow(u.id)]
-    else if (friends.has(u.id)) actions = [button("Message", "main", () => location.hash = "#soon/chat")]
+    else if (friends.has(u.id)) actions = [button("Message", "main", () => location.hash = "#chat/" + u.id)]
     else if (request) actions = [button("Accept", "main", () => respond(request, true, u.name)), button("\u2715", "no", () => respond(request, false, u.name))]
     else if (sent.has(u.id)) actions = [button("Requested", "off")]
     else {
@@ -2144,7 +2189,7 @@ function frame(self) {
   nav.replaceChildren(
     link(icon("home"), "Home", "#feed"),
     link(icon("bell"), "Alerts", "#soon/alerts"),
-    link(icon("chat"), "Chat", "#soon/chat"),
+    link(icon("chat"), "Chat", "#chat"),
     link(icon("videos"), "Videos", "#soon/videos"),
     link(face(), "Profile", "#user/" + me))
   const items = [["people", "People"], ["forum", "Groups"], ["school", "Schools"], ["news", "News"], ["ads", "Ads"], ["dashboard", "Creator dashboard"], ["trophy", "Leaderboard"]]
@@ -2366,14 +2411,323 @@ function thread(post, comments, users) {
   return comments.filter(c => root(c) === c).flatMap(top => [row(top), ...comments.filter(c => c !== top && root(c) === top).map(c => row(c, true))])
 }
 
+let chatTimer = null
+function closeChat() {
+  clearInterval(chatTimer)
+}
+
+const chatClock = d => new Date(d).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+const dayName = d => {
+  const day = new Date(d).toDateString()
+  return day === new Date().toDateString() ? "Today" : day === new Date(Date.now() - 864e5).toDateString() ? "Yesterday" : new Date(d).toLocaleDateString()
+}
+const kinds = { audio: "\uD83C\uDFA4 Voice note", image: "\uD83D\uDCF7 Photo", video: "\uD83C\uDFA5 Video", sticker: "Sticker" }
+const msgPreview = m => m.content || kinds[m.file_type] || (m.file_type ? "\uD83D\uDCCE Attachment" : "")
+const shownTo = m => !m.is_broadcast && !(m.hidden_for || []).includes(me)
+const chatFace = u => u?.avatar_url ? el("img", { className: "av", src: u.avatar_url }) : el("span", { className: "av", textContent: (u?.initials || u?.name || "U").slice(0, 2).toUpperCase() })
+const isOnline = u => u?.last_seen && Date.now() - new Date(u.last_seen) <= 300000
+
+async function inbox() {
+  const list = el("div")
+  const search = el("input", { type: "search", placeholder: "Search chats" })
+  const filter = () => {
+    const q = search.value.trim().toLowerCase()
+    for (const row of list.children) row.hidden = !!q && !(row.dataset.find || "").includes(q)
+  }
+  search.oninput = filter
+  let last = ""
+  const draw = async () => {
+    const [rows, waiting] = await Promise.all([
+      run(db.from("messages").select("id,sender_id,receiver_id,content,file_type,seen,created_at,hidden_for,is_broadcast").or("sender_id.eq." + me + ",receiver_id.eq." + me).order("created_at", { ascending: false }).limit(1000)),
+      run(db.from("chat_requests").select("sender_id").eq("receiver_id", me).eq("status", "pending"))
+    ])
+    const chats = new Map()
+    for (const m of rows.filter(shownTo)) {
+      const other = m.sender_id === me ? m.receiver_id : m.sender_id
+      if (!chats.has(other)) chats.set(other, { last: m, unread: 0 })
+      if (m.receiver_id === me && m.sender_id === other && other !== me && !m.seen) chats.get(other).unread++
+    }
+    const asking = waiting.map(r => r.sender_id)
+    for (const id of asking) if (!chats.has(id)) chats.set(id, { unread: 0 })
+    const ids = [...chats.keys()].slice(0, 150)
+    const now = JSON.stringify(ids.map(i => [i, chats.get(i).last?.id, chats.get(i).unread, asking.includes(i)]))
+    if (now === last) return
+    last = now
+    const people = ids.length ? await run(db.rpc("chat_profiles", { p_ids: ids })) : []
+    const byId = new Map(people.map(u => [u.id, u]))
+    const items = ids.filter(i => byId.has(i)).map(i => {
+      const u = byId.get(i), c = chats.get(i), m = c.last
+      const name = i === me ? "You" : u.name || "Discovr user"
+      const row = el("a", { className: "convo", href: "#chat/" + i },
+        chatFace(u),
+        el("div", {}, el("b", { textContent: name }), el("span", { textContent: asking.includes(i) ? "Wants to chat with you" : m ? (m.sender_id === me && i !== me ? "You: " : "") + msgPreview(m) : "" })),
+        el("div", { className: "side" }, el("small", { textContent: m ? ago(m.created_at) : "" }), c.unread ? el("em", { textContent: c.unread }) : null))
+      row.dataset.find = name.toLowerCase()
+      return row
+    })
+    list.replaceChildren(...(items.length ? items : [el("p", { className: "pad", textContent: "No chats yet. Find someone on the People page." })]))
+    filter()
+  }
+  await draw()
+  chatTimer = setInterval(() => list.isConnected && !document.hidden && draw().catch(() => {}), 8000)
+  return [
+    el("div", { className: "chead" }, el("b", { textContent: "Chats" }), el("a", { className: "txt", href: "#soon/groups", textContent: "Groups" }), el("a", { className: "txt", href: "#soon/people", textContent: "New" })),
+    el("div", { className: "pad2" }, search),
+    list
+  ]
+}
+
+async function conversation(other) {
+  const self = other === me
+  const [u] = await run(db.rpc("chat_profiles", { p_ids: [other] }))
+  if (!u) return [el("p", { className: "pad", textContent: "This chat isn't available." })]
+  const name = self ? "You" : u.name || "Discovr user"
+  const list = el("div", { className: "msgs" })
+  const bar = el("div", { className: "asks" })
+  const status = el("small", { textContent: isOnline(u) && !self ? "Online" : "" })
+  const note = el("div", { className: "warn" })
+  const quoted = el("div", { className: "quoting", hidden: true })
+  const input = el("textarea", { placeholder: "Message", rows: 1, maxLength: 4000 })
+  const file = el("input", { type: "file", accept: "image/*,video/*,audio/*", hidden: true })
+  const clip = el("button", { type: "button", textContent: "\uD83D\uDCCE" })
+  const send = el("button", { type: "button", textContent: "\u27A4" })
+  const foot = el("div", { className: "foot" }, note, quoted, el("div", { className: "line" }, clip, input, send), file)
+  const nodes = new Map()
+  let request = null, messages = [], replying = null, editing = null
+
+  const loadRequest = async () => {
+    if (self) return
+    const rows = await run(db.from("chat_requests").select("id,sender_id,receiver_id,status").or("and(sender_id.eq." + me + ",receiver_id.eq." + other + "),and(sender_id.eq." + other + ",receiver_id.eq." + me + ")"))
+    request = rows.find(r => r.status === "accepted") || rows[0] || null
+  }
+  const drawRequest = () => {
+    const incoming = request?.status === "pending" && request.receiver_id === me
+    const declined = request?.status === "declined"
+    foot.hidden = incoming || declined
+    if (!incoming) {
+      bar.textContent = declined ? "This chat request was declined." : request?.status === "pending" ? "Waiting for them to accept. You can send up to 2 messages." : ""
+      return
+    }
+    const answer = accept => async () => {
+      const { data, error } = await db.rpc("respond_chat_request", { p_request_id: request.id, p_accept: accept })
+      if (error || data?.success === false) return alert(error?.message || data.error || "That did not work")
+      await refresh()
+    }
+    bar.replaceChildren(el("span", { textContent: name + " wants to chat with you." }),
+      el("button", { textContent: "Accept", onclick: answer(true) }),
+      el("button", { className: "no", textContent: "Decline", onclick: answer(false) }))
+  }
+
+  const stop = () => {
+    replying = editing = null
+    quoted.hidden = true
+    input.value = ""
+  }
+  const banner = (label, text) => {
+    quoted.hidden = false
+    quoted.replaceChildren(el("div", {}, el("b", { textContent: label }), el("span", { textContent: text })), el("button", { type: "button", textContent: "\u2715", onclick: stop }))
+    input.focus()
+  }
+
+  const menu = (m, reactions) => {
+    const mine = m.sender_id === me
+    const close = () => shade.remove()
+    const item = (label, action) => el("button", { textContent: label, onclick: async () => {
+      close()
+      try {
+        await action()
+        await refresh()
+      } catch (err) {
+        alert(err.message)
+      }
+    } })
+    const react = emoji => item(emoji, async () => {
+      const had = reactions.some(r => r.user_id === me && r.emoji === emoji)
+      await run(db.from("message_reactions").delete().eq("message_id", m.id).eq("user_id", me))
+      if (!had) await run(db.from("message_reactions").insert({ message_id: m.id, user_id: me, emoji }))
+    })
+    const sheet = el("div", { className: "sheet" },
+      el("div", { className: "emojis" }, ...["\u2764\uFE0F", "\uD83D\uDE02", "\uD83D\uDE2E", "\uD83D\uDE22", "\uD83D\uDE21", "\uD83D\uDC4D"].map(react)),
+      item("Reply", () => {
+        stop()
+        replying = m
+        banner("Replying to " + (mine ? "yourself" : name), msgPreview(m))
+      }),
+      m.content && item("Copy", () => navigator.clipboard.writeText(m.content)),
+      mine && m.content && item("Edit", () => {
+        stop()
+        editing = m
+        input.value = m.content
+        banner("Editing message", m.content)
+      }),
+      item("Delete for me", () => run(db.from("messages").update({ hidden_for: [...(m.hidden_for || []), me] }).eq("id", m.id))),
+      mine && Date.now() - new Date(m.created_at) < 36e5 && item("Delete for everyone", async () => {
+        if (confirm("Delete this message for everyone?")) await run(db.from("messages").delete().eq("id", m.id).eq("sender_id", me))
+      }))
+    const shade = el("div", { className: "modal csheet", onclick: e => e.target === shade && close() }, sheet)
+    document.body.append(shade)
+  }
+
+  const attachment = m => {
+    if (m.view_once) return el("div", { className: "once", textContent: "\u2460 View once " + (m.file_type === "video" ? "video" : "photo") + ". Open it in the app." })
+    const url = m.file_url
+    if (!url) return null
+    if (m.file_type === "image") return el("img", { src: url, loading: "lazy", onclick: () => open(url) })
+    if (m.file_type === "sticker") {
+      const moving = url.includes("/video/upload/")
+      return el(moving ? "video" : "img", moving ? { src: url, className: "sticker", autoplay: true, loop: true, muted: true, playsInline: true } : { src: url, className: "sticker" })
+    }
+    if (m.file_type === "video") return el("video", { src: url, controls: true, preload: "metadata" })
+    if (m.file_type === "audio") return el("audio", { src: url, controls: true, preload: "metadata" })
+    return el("a", { href: url, target: "_blank", rel: "noopener", textContent: "\uD83D\uDCCE Attachment" })
+  }
+
+  const bubble = (m, reactions) => {
+    const mine = m.sender_id === me
+    const more = el("button", { type: "button", className: "dots", textContent: "\u22EF", onclick: () => menu(m, reactions) })
+    const body = el("div", { className: "bub" },
+      m.is_forwarded && el("i", { textContent: "Forwarded" }),
+      m.reply_to_content && el("blockquote", { textContent: m.reply_to_content }),
+      attachment(m),
+      m.content && el("p", { textContent: m.content }),
+      el("small", { textContent: (m.edited ? "edited \u00b7 " : "") + chatClock(m.created_at) + (mine && !self ? (m.seen ? " \u2713\u2713" : " \u2713") : "") }),
+      reactions.length ? el("span", { className: "reacts", textContent: [...new Set(reactions.map(r => r.emoji))].join("") + (reactions.length > 1 ? " " + reactions.length : "") }) : null)
+    body.oncontextmenu = e => {
+      e.preventDefault()
+      menu(m, reactions)
+    }
+    return el("div", { className: "msg-row" + (mine ? " mine" : "") }, body, more)
+  }
+
+  const refresh = async () => {
+    const [rows] = await Promise.all([
+      run(db.from("messages").select("id,sender_id,receiver_id,content,file_type,file_url,seen,created_at,hidden_for,is_broadcast,reply_to_content,edited,is_forwarded,view_once").or("and(sender_id.eq." + me + ",receiver_id.eq." + other + "),and(sender_id.eq." + other + ",receiver_id.eq." + me + ")").order("created_at", { ascending: false }).limit(200)),
+      loadRequest()
+    ])
+    messages = rows.filter(shownTo).reverse()
+    const reacts = messages.length ? await run(db.from("message_reactions").select("message_id,user_id,emoji").in("message_id", messages.map(m => m.id))) : []
+    const atEnd = innerHeight + scrollY >= document.body.scrollHeight - 140
+    const before = list.lastElementChild
+    let day = ""
+    const wanted = []
+    for (const m of messages) {
+      const mineReacts = reacts.filter(r => String(r.message_id) === String(m.id))
+      const label = dayName(m.created_at)
+      if (label !== day) {
+        day = label
+        const key = "day" + label
+        if (!nodes.has(key)) nodes.set(key, { node: el("div", { className: "day", textContent: label }) })
+        wanted.push(nodes.get(key).node)
+      }
+      const sig = JSON.stringify([m, mineReacts])
+      if (nodes.get(m.id)?.sig !== sig) nodes.set(m.id, { sig, node: bubble(m, mineReacts) })
+      wanted.push(nodes.get(m.id).node)
+    }
+    wanted.forEach((node, i) => {
+      if (list.children[i] !== node) list.insertBefore(node, list.children[i] || null)
+    })
+    while (list.children.length > wanted.length) list.lastElementChild.remove()
+    drawRequest()
+    if (atEnd && list.lastElementChild !== before) setTimeout(() => scrollTo(0, document.body.scrollHeight), 50)
+    if (!document.hidden && messages.some(m => m.sender_id === other && !m.seen) && !self) await run(db.from("messages").update({ seen: true }).eq("sender_id", other).eq("receiver_id", me).eq("seen", false))
+  }
+
+  const allowed = async () => {
+    if (self) return
+    await loadRequest()
+    if (!request) {
+      const { error } = await db.from("chat_requests").insert({ sender_id: me, receiver_id: other })
+      if (error && error.code !== "23505") throw error
+    } else if (request.status === "declined") throw new Error("This chat request was declined.")
+    else if (request.status === "pending") {
+      if (request.receiver_id === me) throw new Error("Accept the chat request to reply.")
+      const sent = await run(db.from("messages").select("id").eq("sender_id", me).eq("receiver_id", other).limit(3))
+      if (sent.length >= 2) throw new Error("Wait for your chat request to be accepted before sending more.")
+    }
+  }
+
+  const post = async extra => {
+    await allowed()
+    const row = { sender_id: me, receiver_id: other, content: "", seen: self, ...extra }
+    if (replying) {
+      row.reply_to_content = "@" + (replying.sender_id === me ? "You" : name) + ": " + msgPreview(replying)
+      row.reply_to_id = replying.id
+    }
+    await run(db.from("messages").insert(row))
+  }
+
+  const submit = async work => {
+    send.disabled = clip.disabled = true
+    note.textContent = ""
+    try {
+      await work()
+      await refresh()
+      scrollTo(0, document.body.scrollHeight)
+    } catch (err) {
+      note.textContent = err.message
+    }
+    send.disabled = clip.disabled = false
+  }
+
+  send.onclick = () => {
+    const content = input.value.trim()
+    if (!content || send.disabled) return
+    submit(async () => {
+      if (editing) await run(db.from("messages").update({ content, edited: true }).eq("id", editing.id).eq("sender_id", me))
+      else await post({ content })
+      stop()
+    })
+  }
+  input.onkeydown = e => {
+    if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer:fine)").matches) {
+      e.preventDefault()
+      send.onclick()
+    }
+  }
+  clip.onclick = () => file.click()
+  file.onchange = () => {
+    const picked = file.files[0]
+    if (!picked) return
+    submit(async () => {
+      note.textContent = "Uploading..."
+      const form = new FormData()
+      form.append("file", picked)
+      form.append("upload_preset", "ad-media")
+      form.append("folder", "chat/" + me)
+      const res = await fetch("https://api.cloudinary.com/v1_1/jz2saazo/auto/upload", { method: "POST", body: form })
+      const out = await res.json()
+      file.value = ""
+      if (!res.ok) throw new Error(out.error?.message || "Upload failed")
+      const type = picked.type.startsWith("video") ? "video" : picked.type.startsWith("audio") ? "audio" : "image"
+      await post({ file_url: out.secure_url, file_type: type })
+      stop()
+      note.textContent = ""
+    })
+  }
+
+  await refresh()
+  chatTimer = setInterval(() => list.isConnected && !document.hidden && refresh().catch(() => {}), 4000)
+  setTimeout(() => scrollTo(0, document.body.scrollHeight), 100)
+  return [
+    el("div", { className: "chead top" }, el("a", { href: "#chat", textContent: "\u2190" }),
+      el("a", { className: "who2", href: "#user/" + other }, chatFace(u), el("div", {}, el("b", { textContent: name }), status))),
+    list, bar, foot
+  ]
+}
+
 async function render() {
   const turn = ++latest
   closeGroup()
+  closeChat()
   const { data } = await db.auth.getSession()
   header.hidden = nav.hidden = !data.session
   if (!data.session) return app.replaceChildren(login())
   const [page, id] = location.hash.slice(1).split("/")
   if (page === "new") header.hidden = nav.hidden = true
+  if (page === "chat") {
+    header.hidden = true
+    nav.hidden = !!id
+  }
   if (id === "people" || page === "settings" || page === "referred" || page === "group" || page === "soon" && PAGES[id]) header.hidden = true
   for (const a of nav.children) a.classList.toggle("on", a.hash === (location.hash || "#feed"))
   app.replaceChildren(el("p", { className: "pad", textContent: "Loading..." }))
@@ -2387,7 +2741,7 @@ async function render() {
     saves = new Set(v.map(r => String(r.item_id)))
     const paid = await get(db.from("creator_subscriptions").select("creator_id").eq("subscriber_id", me).eq("status", "active").gt("expires_at", new Date().toISOString()))
     subs = new Set(paid.map(r => r.creator_id))
-    const nodes = page === "post" ? await single(id) : page === "user" ? await profile(id) : page === "settings" ? await settings() : page === "referred" ? await referred(id) : page === "group" ? await groupChat(id) : page === "soon" && PAGES[id] ? await PAGES[id]() : page === "saved" ? await saved() : page === "soon" && id === "people" ? await directory() : page === "new" ? compose() : page === "soon" ? soon() : await feed()
+    const nodes = page === "post" ? await single(id) : page === "user" ? await profile(id) : page === "settings" ? await settings() : page === "referred" ? await referred(id) : page === "chat" ? await (id ? conversation(id) : inbox()) : page === "group" ? await groupChat(id) : page === "soon" && PAGES[id] ? await PAGES[id]() : page === "saved" ? await saved() : page === "soon" && id === "people" ? await directory() : page === "new" ? compose() : page === "soon" ? soon() : await feed()
     if (turn === latest) app.replaceChildren(...nodes.filter(Boolean))
   } catch (e) {
     if (turn === latest) app.replaceChildren(el("p", { className: "pad", textContent: "Could not load. " + e.message }))
