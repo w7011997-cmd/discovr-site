@@ -298,10 +298,11 @@ td button{width:auto;margin:0;padding:8px 16px;background:#1F1B2E;border:1px sol
 .more h3{width:100%}
 .more a{text-align:center;color:var(--light)}
 .more img{display:block;width:64px;height:64px;border-radius:16px;margin-bottom:6px}
+textarea{width:100%;min-height:160px;padding:14px;border:0;border-radius:14px;background:var(--input);color:var(--text);font:inherit;resize:vertical}
 </style>
 </head>
 <body>
-<header hidden><button data-i="menu"></button><b>Discovr</b><a class="round" href="#soon/search" data-i="search"></a><a class="round solid" href="#soon/post" data-i="add"></a><a class="pill mine" href="#soon/price">Price</a><a class="round mine" href="#soon/wallet" data-i="wallet"></a><a class="round mine" href="#saved" data-i="save"></a><a class="round mine" href="#settings" data-i="settings"></a></header>
+<header hidden><button data-i="menu"></button><b>Discovr</b><a class="round" href="#soon/search" data-i="search"></a><a class="round solid" href="#new" data-i="add"></a><a class="pill mine" href="#soon/price">Price</a><a class="round mine" href="#soon/wallet" data-i="wallet"></a><a class="round mine" href="#saved" data-i="save"></a><a class="round mine" href="#settings" data-i="settings"></a></header>
 <div id="shade" hidden><aside></aside></div>
 <main id="app"><p class="pad">Loading...</p></main>
 <nav hidden></nav>
@@ -779,6 +780,56 @@ function deleteAccount() {
     render()
   }
   return el("div", {}, open, panel)
+}
+
+function compose() {
+  const content = el("textarea", { placeholder: "What\'s on your mind?", maxLength: 5000 })
+  const picker = el("input", { type: "file", accept: "image/*,video/*", multiple: true })
+  const note = el("p", { className: "warn" })
+  const button = el("button", { textContent: "Post" })
+  const form = el("form", {}, el("h1", { textContent: "New post" }), content, picker, note, button)
+  const upload = async file => {
+    const body = new FormData()
+    body.append("file", file)
+    body.append("upload_preset", "ad-media")
+    body.append("folder", "posts/" + me)
+    const res = await fetch("https://api.cloudinary.com/v1_1/jz2saazo/auto/upload", { method: "POST", body })
+    const out = await res.json()
+    if (!res.ok) throw new Error(out.error?.message || "Upload failed")
+    return out.secure_url
+  }
+  form.onsubmit = async e => {
+    e.preventDefault()
+    const text = content.value.trim()
+    const files = [...picker.files]
+    if (!text && !files.length) return note.textContent = "Write something or add a photo or video"
+    if (files.length > 4) return note.textContent = "Choose up to 4 files"
+    button.disabled = true
+    try {
+      const media = []
+      for (const [i, file] of files.entries()) {
+        button.textContent = "Uploading " + (i + 1) + " of " + files.length + "..."
+        media.push({ media_url: await upload(file), media_type: file.type.startsWith("video") ? "video" : "image", position: i })
+      }
+      const first = media[0]
+      const post = await run(db.from("posts").insert({
+        user_id: me, content: text, visibility: "public",
+        media_url: first?.media_url ?? null,
+        media_type: first?.media_type ?? "image",
+        image_url: first?.media_type === "image" ? first.media_url : null
+      }).select("id").single())
+      if (media.length) {
+        const { error } = await db.from("post_media").insert(media.map(m => ({ ...m, post_id: post.id })))
+        if (error) alert("Posted, but only the first file was attached: " + error.message)
+      }
+      location.hash = "#feed"
+    } catch (err) {
+      note.textContent = err.message
+      button.textContent = "Post"
+      button.disabled = false
+    }
+  }
+  return [form]
 }
 
 function login() {
@@ -2234,7 +2285,7 @@ async function render() {
     saves = new Set(v.map(r => String(r.item_id)))
     const paid = await get(db.from("creator_subscriptions").select("creator_id").eq("subscriber_id", me).eq("status", "active").gt("expires_at", new Date().toISOString()))
     subs = new Set(paid.map(r => r.creator_id))
-    const nodes = page === "post" ? await single(id) : page === "user" ? await profile(id) : page === "settings" ? await settings() : page === "referred" ? await referred(id) : page === "group" ? await groupChat(id) : page === "soon" && PAGES[id] ? await PAGES[id]() : page === "saved" ? await saved() : page === "soon" && id === "people" ? await directory() : page === "soon" ? soon() : await feed()
+    const nodes = page === "post" ? await single(id) : page === "user" ? await profile(id) : page === "settings" ? await settings() : page === "referred" ? await referred(id) : page === "group" ? await groupChat(id) : page === "soon" && PAGES[id] ? await PAGES[id]() : page === "saved" ? await saved() : page === "soon" && id === "people" ? await directory() : page === "new" ? compose() : page === "soon" ? soon() : await feed()
     if (turn === latest) app.replaceChildren(...nodes.filter(Boolean))
   } catch (e) {
     if (turn === latest) app.replaceChildren(el("p", { className: "pad", textContent: "Could not load. " + e.message }))
