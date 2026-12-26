@@ -893,14 +893,31 @@ function verifyBanner() {
   const label = () => price ? "Get verified \u00b7 \u20A6" + Number(price).toLocaleString() + "/month" : "Get verified"
   const button = el("button", { textContent: label() })
   const note = el("p", { className: "warn" })
+  const pin = el("input", { type: "password", inputMode: "numeric", autocomplete: "off", placeholder: "Wallet PIN", hidden: true })
   db.from("platform_settings").select("value").eq("key", "verification_price").maybeSingle().then(({ data }) => {
     price = data?.value
     button.textContent = label()
   })
   button.onclick = async () => {
     const cost = price ? "\u20A6" + Number(price).toLocaleString() : "The monthly price"
-    if (!confirm(cost + " will be taken from your Discovr wallet. Get verified for 30 days?")) return
+    if (pin.hidden) {
+      pin.hidden = false
+      note.textContent = cost + " will be taken from your wallet. Enter your PIN, then tap the button again."
+      return pin.focus()
+    }
+    if (!pin.value) return note.textContent = "Enter your wallet PIN"
     button.disabled = true
+    const check = await db.rpc("verify_wallet_pin", { p_user_id: me, p_pin: pin.value })
+    pin.value = ""
+    if (check.error || !check.data?.valid) {
+      const why = check.data?.error
+      note.textContent = why === "wrong_pin" ? "Wrong PIN. " + check.data.attempts_left + " tries left."
+        : why === "locked" ? "Too many wrong tries. Try again in 15 minutes."
+        : why === "no_pin" || why === "no_wallet" ? "Set up your wallet PIN in the Discovr app first."
+        : "Could not check your PIN"
+      button.disabled = false
+      return
+    }
     const { data, error } = await db.rpc("purchase_verification")
     if (error || !data?.success) {
       note.textContent = error?.message || data?.error || "Could not get verified"
@@ -912,7 +929,7 @@ function verifyBanner() {
     el("p", { textContent: "Stand out and reach more people" }),
     ...perks.map(([title, sub]) => el("div", { className: "perk" }, icon("verified"), el("div", {}, el("b", { textContent: title }), el("span", { textContent: sub })))),
     el("p", { textContent: "...and more" }),
-    note, button,
+    pin, note, button,
     el("small", { textContent: "Taken from your Discovr wallet. Lasts 30 days, and you choose each month whether to renew." }))
 }
 
