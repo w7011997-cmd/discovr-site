@@ -1,0 +1,2094 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discovr</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--input:#1A1A1A;--text:#fff;--sub:rgba(255,255,255,.54);--line:rgba(255,255,255,.15);--accent:#8C36FF;--light:#C7B2FF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 Roboto,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+svg{width:24px;height:24px;fill:currentColor;flex:none}
+header,main{max-width:600px;margin:auto}
+header{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 16px 6px}
+header b{flex:1;font-size:26px}
+header a{color:var(--light);display:flex;padding:8px}
+main{padding-bottom:90px}
+article{display:flex;gap:12px;padding:16px 16px 6px;border-bottom:1px solid var(--line)}
+.body{flex:1;min-width:0}
+.av{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.name{display:flex;align-items:center;gap:4px;font-weight:700;font-size:17px}
+.name svg{width:17px;height:17px;color:var(--accent)}
+.meta{color:var(--sub);font-size:14px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;padding:4px 0 6px}
+.media{display:block;width:100%;border-radius:14px;margin:8px 0 4px}
+.acts{display:flex;justify-content:space-between;align-items:center;height:44px;color:var(--sub);font-size:14px}
+.acts>*{display:flex;align-items:center;gap:6px}
+.acts svg{width:20px;height:20px}
+nav{position:fixed;bottom:0;left:0;right:0;height:66px;display:flex;background:var(--bg);border-top:1px solid var(--line);z-index:3}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--sub)}
+nav a.on{color:var(--accent)}
+nav svg{width:28px;height:28px}
+nav .plus span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--accent);color:#fff;margin-top:-22px}
+input,button{width:100%;padding:14px;margin-top:12px;border-radius:14px;border:0;background:var(--input);color:var(--text);font:inherit}
+button{background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+form,.pad{padding:24px 16px;display:block}
+.cover{display:block;width:100%;height:160px;object-fit:cover}
+@media (min-width:900px){
+nav{top:0;right:auto;width:220px;height:auto;flex-direction:column;justify-content:center;border:0;border-right:1px solid var(--line)}
+nav a{flex:none;flex-direction:row;justify-content:flex-start;gap:16px;padding:14px 28px;font-size:18px}
+nav .plus span{width:28px;height:28px;margin:0}
+main{padding-bottom:24px}
+}
+[hidden]{display:none!important}
+@media (min-width:900px){body:has(nav:not([hidden])){padding-left:220px}}
+.like{width:auto;margin:0;padding:0;background:none;color:inherit;font:inherit;font-weight:400}
+.like.on{color:#E0245E}
+.media{max-height:520px;object-fit:contain}
+.head{display:flex;align-items:center;gap:8px}
+.link{width:auto;margin:0;padding:0;background:none;color:var(--light);font:inherit;font-size:14px}
+.link.on{color:var(--sub)}
+.tag{font-size:10px;color:var(--sub);border:1px solid var(--line);border-radius:8px;padding:1px 7px}
+.acts .like.save.on{color:var(--accent)}
+article.sub{padding-left:76px}
+article.sub .av{width:32px;height:32px}
+.row{display:flex;align-items:center;gap:16px;width:100%;margin:0;padding:16px;background:none;color:var(--text);font:inherit;font-weight:400;border-radius:0;border-bottom:1px solid var(--line)}
+.row svg{color:var(--accent)}
+:root{--nav:#17102B;--soft:#24124A;--line:#24143F}
+header button{width:auto;margin:0;padding:8px;background:none;color:var(--light);display:flex}
+header .round{width:40px;height:40px;border-radius:50%;background:var(--soft);justify-content:center}
+header .round.solid{background:var(--accent);color:#fff}
+nav{background:var(--nav);border-radius:20px 20px 0 0}
+nav img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{width:auto;flex:none;margin:0;padding:12px 24px;border-radius:0;background:none;color:var(--sub);font-weight:400;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--text);font-weight:700;border-color:var(--light)}
+article{position:relative}
+.gift{position:absolute;right:16px;top:20px}
+.name svg{color:#1D9BF0}
+.av.anon{background:#3D2070}
+.acts .like.on{color:#FF5C8A}
+#shade{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.6)}
+aside{width:300px;max-width:80%;height:100%;overflow:auto;background:var(--nav);padding:24px 8px}
+aside a{display:flex;align-items:center;gap:24px;padding:16px 20px;font-size:18px}
+aside a svg{color:var(--light)}
+@media (min-width:900px){nav{border-radius:0}}
+aside img{width:40px;height:40px;flex:none;border-radius:50%;object-fit:cover}
+.tabs{scrollbar-width:none}
+.phead{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.phead>div{flex:1}
+.phead h1{margin:0 0 4px;font-size:28px}
+.phead select{max-width:200px;padding:5px 10px;border-radius:20px;border:1px solid var(--line);background:var(--soft);color:var(--light);font:inherit;font-size:13px}
+.phead .round{width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--light);display:grid;place-items:center}
+.pad2{padding:0 16px}
+.lead{margin:16px;color:var(--light)}
+h2{margin:16px;font-size:19px}
+h2 span{background:var(--accent);color:#fff;border-radius:20px;padding:1px 10px;font-size:13px}
+.req{display:flex;align-items:center;gap:12px;margin:0 16px 12px;padding:14px;border:1px solid var(--line);border-radius:18px}
+.req button,.pc button{width:auto;margin:0;border-radius:24px;padding:10px 18px;font-size:14px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 16px}
+.pc{position:relative;aspect-ratio:3/4.1;border-radius:20px;overflow:hidden;background:#1F1233;color:#fff}
+.cover-link{position:absolute;inset:0;display:grid;place-items:center;font-size:40px}
+.cover-link img{width:100%;height:100%;object-fit:cover}
+.pc .info{position:absolute;left:0;right:0;bottom:0;padding:40px 12px 14px;background:linear-gradient(transparent,rgba(0,0,0,.9) 45%);pointer-events:none}
+.pc .row{display:flex;gap:6px;margin-top:8px;pointer-events:auto}
+.pc .row button{flex:1}
+.pc .row .no{flex:none}
+.pc .line{white-space:pre-line;font-size:13px;color:rgba(255,255,255,.7)}
+.chip{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:rgba(140,54,255,.28);color:#E5D4FF}
+.chip.red{background:rgba(255,60,60,.22);color:#FCA5A5}
+.chip.gold{background:rgba(255,180,0,.22);color:#FFD860}
+.chip.green{background:rgba(0,200,100,.22);color:#6EE7B7}
+button.soft,.pc button.link{background:#2A1A55;color:#D6C2FF}
+button.off{background:#222;color:#999}
+button.yes{background:#00B57A;color:#fff}
+button.no{background:#2A0B14;color:#fff;border:1px solid #6B1F33}
+.banner{height:230px;background:linear-gradient(135deg,#2A1450,#8C36FF)}
+.banner img{width:100%;height:100%;object-fit:cover}
+.prof{padding:0 16px 8px;text-align:left}
+.face{position:relative;width:104px;height:104px;margin-top:-58px;border-radius:50%;border:4px solid var(--bg);background:var(--accent);color:#fff}
+.face img,.face span{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-size:32px}
+.face i{position:absolute;right:2px;bottom:2px;width:20px;height:20px;border-radius:50%;background:#00CC88;border:3px solid var(--bg)}
+.prof h1{display:flex;align-items:center;gap:6px;margin:14px 0 0;font-size:26px}
+.prof h1 svg{width:22px;height:22px;color:#1D9BF0}
+.prof h1 a{font-size:14px;font-weight:400;color:var(--light)}
+.stats{display:flex;border-block:1px solid var(--line);margin-top:18px;padding:12px 0}
+.stats div{flex:1;text-align:center}
+.stats b{display:block;font-size:21px}
+.stats span{color:var(--sub);font-size:12px}
+.pbtns{display:flex;gap:10px;margin-top:16px}
+.pbtns button,.pbtns button.link{flex:1;width:auto;height:50px;margin:0;padding:0;border-radius:14px;background:var(--accent);color:#fff;font-size:15px;font-weight:700}
+.pbtns button.link{background:var(--soft);color:var(--light)}
+.pbtns button:disabled{opacity:.55}
+.msg{width:50px;height:50px;display:grid;place-items:center;border-radius:14px;background:var(--soft);color:var(--light)}
+header .mine{display:none}
+header.own>:not(.mine):not(b){display:none}
+header.own .mine{display:flex;align-items:center;justify-content:center}
+header .pill{height:40px;padding:0 18px;border-radius:20px;background:var(--soft);font-weight:700;font-size:15px}
+.banner{position:relative;background:#000}
+.cam{position:absolute;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff}
+.cam svg{width:20px;height:20px}
+.banner .cam{top:14px;right:16px}
+.who{display:flex;gap:18px;align-items:flex-start}
+.who>div:last-child{min-width:0;padding-top:12px}
+.face{flex:none;margin-top:-28px}
+.face .cam{right:-6px;bottom:0}
+.face .cam span,.face .cam svg{width:20px;height:20px}
+.prof .who h1{margin:0;flex-wrap:wrap}
+.handle{color:var(--light);font-weight:700}
+.mail{color:var(--sub);font-size:15px;overflow-wrap:anywhere}
+.ref{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:14px 0;border-block:1px solid var(--line)}
+.ref span{display:block;color:var(--sub);font-size:13px;font-weight:700}
+.ref b{font-size:20px;letter-spacing:1px}
+.ref button{width:auto;margin:0;padding:8px 0 8px 16px;background:none;color:var(--light)}
+.site{display:block;color:var(--light);text-decoration:underline;overflow-wrap:anywhere}
+.locked{margin:8px 0;padding:24px;border-radius:14px;background:var(--soft);color:var(--light);text-align:center}
+.modal{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.7)}
+.modal>div{width:100%;max-width:360px;padding:20px;border-radius:20px;background:var(--nav)}
+.modal form{padding:0}
+.modal h3{margin:0 0 6px}
+.modal button.plain{background:none;color:var(--light)}
+.warn{color:#FF6B70;margin:8px 0 0}
+button.locked{display:block;width:100%;font-weight:400}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.top h1{margin:0;font-size:21px}
+.top .back{width:38px;height:38px;margin:0;padding:0 0 4px;border-radius:50%;background:var(--soft);color:var(--light);font-size:28px;line-height:1}
+textarea{width:100%;padding:14px;margin-top:12px;border-radius:14px;border:0;background:var(--input);color:var(--text);font:inherit;resize:vertical}
+.set{padding:0 16px;margin-top:26px}
+.set h3{margin:0;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--sub)}
+.field{display:block;margin-top:12px}
+.field>span{color:var(--sub);font-size:13px}
+.field input,.field textarea{margin-top:4px}
+.flip{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+input.switch{appearance:none;flex:none;width:46px;height:26px;margin:0;padding:3px;border-radius:20px;background:#444;cursor:pointer}
+input.switch::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff}
+input.switch:checked{background:var(--accent)}
+input.switch:checked::before{margin-left:20px}
+.linkrow{display:flex;align-items:center;gap:10px}
+.linkrow button{margin-top:12px}
+button.text-button,a.text-button{display:block;width:auto;margin:14px 0 0;padding:6px 0;background:none;color:var(--light);font:inherit;font-weight:700;text-align:left}
+a.danger{color:#FF6B70}
+.ideas{display:flex;flex-wrap:wrap;gap:8px}
+button.idea{width:auto;margin:12px 0 0;padding:8px 14px;border:1px solid var(--line);border-radius:20px;background:none;color:var(--text);font-weight:400;font-size:14px}
+.ideas button.idea{margin:0}
+.ideas{margin-top:12px}
+.mine-rank{margin:12px 16px;padding:12px 14px;border:1px solid var(--accent);border-radius:14px;background:var(--soft);font-size:14px}
+.rank{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.place{width:26px;text-align:center;color:var(--sub)}
+.place1{color:#FFC107}
+.place2{color:#C0C0C0}
+.place3{color:#CD7F32}
+.score{text-align:right}
+.score b{display:block;color:var(--light);font-size:18px}
+.score span{color:var(--sub);font-size:11px}
+.story{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.story>div{flex:1;min-width:0}
+.story b{display:block;margin-top:4px;line-height:1.3}
+.story p{margin:4px 0 0;color:var(--sub);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.story img{width:88px;height:88px;flex:none;border-radius:10px;object-fit:cover}
+#app>.text-button{margin:14px 16px}
+.gtabs{display:flex;gap:12px;padding:4px 14px 10px}
+.gtabs button{margin:0;padding:10px;border-radius:20px;background:#14101F;border:1px solid #2E2547;color:#9C97B0;font-size:14px}
+.gtabs button.on{background:linear-gradient(90deg,#8C36FF,#6A1FD0);border-color:transparent;color:#fff}
+.gadd{margin-left:auto;display:flex;padding:8px;color:var(--light)}
+.gadd svg,.gmore svg{width:24px;height:24px;fill:currentColor}
+.grow{display:flex;align-items:center;gap:14px;padding:11px 16px;color:inherit;text-decoration:none}
+.gmain{flex:1;min-width:0}
+.gmain>b{display:block}
+.gmain small{color:#9C97B0;font-size:12px}
+.gmain p{margin:4px 0 0;color:#9C97B0;font-size:13px}
+.gline{display:flex;align-items:center;gap:8px}
+.gline+.gline{margin-top:5px}
+.gline b,.gprev{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gprev{color:#9C97B0;font-size:14px}
+.gprev.new{color:#D9D4EA}
+.gprev.sys{font-style:italic}
+.gmain small.hot,.gmain small.soft,.gprev.soft,.gempty p.soft,.gsheet p.soft{color:#B388FF}
+.gline em{font-style:normal;font-size:11px;font-weight:700;background:#8C36FF;border-radius:11px;padding:3px 7px;min-width:8px;text-align:center}
+.gbtn{width:auto;margin:0;padding:9px 16px;border-radius:18px;font-size:13px}
+.gbtn.quiet{background:#1F1B2E;border:1px solid #2E2547;color:#B388FF}
+#app h4{margin:12px 18px 4px;color:#9C97B0;font-size:13px}
+.gempty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:60px 36px 20px;color:#9C97B0}
+.gempty h3{color:#fff;margin:18px 0 6px}
+.gempty>span:not(.av){display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#1F1B2E;border:1px solid #2E2547;color:#B388FF}
+.gempty>span svg{width:34px;height:34px;fill:currentColor}
+.plain.danger,.opt.danger{color:#FF5C8A}
+body.chatting nav{display:none}
+.ghead{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.gtitle{flex:1;min-width:0;cursor:pointer}
+.gtitle b,.gtitle small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gtitle small{color:#9C97B0;font-size:12px}
+.gmore{width:auto;margin:0;padding:8px;background:none;color:#fff;display:flex}
+.gstream{padding:10px 10px 90px;min-height:60vh}
+.gday{width:fit-content;max-width:85%;margin:10px auto;padding:4px 12px;border-radius:12px;background:#14101F;color:#C7B2FF;font-size:12px;text-align:center}
+.gmsg{display:flex;align-items:flex-end;gap:6px;margin:3px 0}
+.gmsg>div{max-width:80%;min-width:0}
+.gmsg.mine{justify-content:flex-end}
+.gmsg>.av{flex:none;font-size:13px}
+.gspace{width:30px;flex:none}
+.gbubble{background:#1F1B2E;border-radius:18px 18px 18px 4px;padding:8px 12px;cursor:pointer;overflow-wrap:anywhere;white-space:pre-wrap}
+.mine .gbubble{background:linear-gradient(135deg,#8C36FF,#6A1FD0);border-radius:18px 18px 4px 18px}
+.gbubble>b{display:block;font-size:13px}
+.gbubble>small{display:block;text-align:right;font-size:11px;color:rgba(255,255,255,.7)}
+.gbubble .media,.gbubble audio{display:block;max-width:100%;margin:4px 0}
+.gsticker{display:block;width:130px}
+.gdoc{display:block;padding:10px;border-radius:10px;background:rgba(0,0,0,.14);color:#fff}
+.gquote{border-left:3px solid #B388FF;border-radius:8px;background:rgba(0,0,0,.14);padding:5px 8px;margin:3px 0;font-size:13px}
+.gquote b,.gquote span{display:block}
+.gchips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.gchips button{width:auto;margin:0;padding:2px 8px;border-radius:12px;background:#14101F;border:1px solid #2E2547;font-size:13px;font-weight:400}
+.gchips button.on{background:#3A2468;border-color:#8C36FF}
+.gfoot{position:fixed;bottom:0;left:0;right:0;max-width:600px;margin:auto;background:var(--bg);padding:8px 10px}
+.gbar{display:flex;align-items:flex-end;gap:8px}
+.gbar textarea{flex:1;resize:none;field-sizing:content;max-height:120px;padding:12px 16px;border:0;border-radius:20px;background:#1F1B2E;color:#fff;font:inherit}
+.gsend{width:44px;height:44px;flex:none;margin:0;padding:0;border-radius:50%}
+.greply{display:flex;align-items:center;gap:8px;margin-bottom:6px;padding:6px 10px;border-radius:12px;background:#1F1B2E;border-left:3px solid #8C36FF;font-size:13px}
+.greply[hidden]{display:none}
+.greply div{flex:1;min-width:0}
+.greply b,.greply span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.greply button{width:auto;margin:0;padding:4px 8px;background:none}
+.glocked{text-align:center;color:#9C97B0;font-size:13px;padding:16px}
+.gsheet>div{max-height:80vh;overflow:auto}
+.opt{display:block;text-align:left;background:none;font-weight:400}
+.gemojis{display:flex}
+.gemojis button{margin:0;padding:8px 0;background:none;font-size:24px}
+.gemojis button.on{background:#3A2468}
+.gmember{display:flex;align-items:center;gap:10px;padding:8px 0;color:inherit;text-decoration:none}
+.gmember span:not(.av){flex:1}
+.gmember small{color:#B388FF}
+.pills{display:flex;gap:10px;padding:4px 16px}
+.pills button{width:auto;margin:0;padding:10px 18px;border-radius:24px;background:#0B0114;border:1px solid #1A0B2E;color:var(--light)}
+.pills button.on{background:var(--accent);color:#fff}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px;align-items:start}
+.box{display:block;background:#0B0114;border:1px solid #1A0B2E;border-radius:18px;padding:16px;margin:12px 16px}
+.cards .box{margin:0}
+.box>span,.box>small{display:block;color:var(--light);font-size:14px}
+.box>b{display:block;font-size:24px;margin-top:6px}
+.box>small{color:var(--sub);margin-top:6px}
+.box>small.up{color:#00CC88}
+.box h3{margin:0 0 8px}
+.box p{margin:8px 0 0;color:var(--sub)}
+.box p.soft,.note.soft{color:var(--light)}
+.box a.go{display:block;margin-top:14px;color:var(--accent);font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:12px}
+.bars i{flex:1;min-width:0;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px}
+.ends{display:flex;justify-content:space-between;color:var(--sub);font-size:13px;margin-top:6px}
+.item{display:flex;gap:14px;align-items:center}
+.item img,.item i{width:64px;height:64px;flex:none;border-radius:10px;object-fit:cover;background:#000}
+.item div{flex:1;min-width:0}
+.item small{display:block;color:var(--sub)}
+.item em{font-style:normal;color:var(--light);font-size:14px}
+.note{margin:12px 16px;color:var(--sub);font-size:14px}
+.two{display:flex;gap:12px;padding:0 16px}
+.two button,.wiz>button{flex:1;text-align:left;margin-top:12px;background:#1F1B2E;border:1px solid #2E2547;color:var(--light)}
+.two button.on,.wiz>button.on,.wiz .two button.go{background:var(--accent);color:#fff}
+.wiz{padding:0 16px}
+.wiz .two{padding:0}
+.wiz>button{display:block;width:100%}
+.table{margin:14px 16px;overflow-x:auto;border-radius:16px;background:#151020}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:14px 22px;text-align:center}
+th,tfoot td{background:#211437;color:var(--light);font-size:14px}
+th:first-child,td:first-child{position:sticky;left:0;text-align:left;background:#151020;border-right:1px solid #2E2547}
+th:first-child,tfoot td:first-child{background:#211437}
+td small{display:block;color:var(--sub)}
+td button{width:auto;margin:0;padding:8px 16px;background:#1F1B2E;border:1px solid #2E2547;color:var(--light)}
+.more{display:flex;gap:20px;flex-wrap:wrap}
+.more h3{width:100%}
+.more a{text-align:center;color:var(--light)}
+.more img{display:block;width:64px;height:64px;border-radius:16px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<header hidden><button data-i="menu"></button><b>Discovr</b><a class="round" href="#soon/search" data-i="search"></a><a class="round solid" href="#soon/post" data-i="add"></a><a class="pill mine" href="#soon/price">Price</a><a class="round mine" href="#soon/wallet" data-i="wallet"></a><a class="round mine" href="#saved" data-i="save"></a><a class="round mine" href="#settings" data-i="settings"></a></header>
+<div id="shade" hidden><aside></aside></div>
+<main id="app"></main>
+<nav hidden></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient("https://vgxzzhbyzyyrmcuqkpib.supabase.co", "sb_publishable_-8ZuOkJSXf5AtKHdsTBhAA_ZR8tT0_1")
+const app = document.getElementById("app")
+const nav = document.querySelector("nav")
+const header = document.querySelector("header")
+const POST = "id,user_id,content,created_at,image_url,media_url,media_type,comment_count,view_count,save_count,is_anonymous,visibility"
+const PATHS = {
+  home: "M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z",
+  bell: "M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.1-1.6-5.6-4.500-6.300V4a1.500 1.500 0 0 0-3 0v.7C7.600 5.400 6 7.900 6 11v5l-2 2v1h16v-1z",
+  heartOn: "M12 21.350l-1.450-1.320C5.400 15.360 2 12.280 2 8.500 2 5.420 4.420 3 7.500 3c1.740 0 3.410.810 4.500 2.090C13.090 3.810 14.760 3 16.500 3 19.580 3 22 5.420 22 8.500c0 3.780-3.400 6.860-8.550 11.540z",
+  gift: "M20 7h-2.200c.1-.3.200-.6.200-1a3 3 0 0 0-5.500-1.700L12 5l-.5-.7A3 3 0 0 0 6 6c0 .4.1.7.2 1H4a2 2 0 0 0-2 2v2h1v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8h1V9a2 2 0 0 0-2-2zM9 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm6 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM4 9h7v2H4zm1 4h6v6H5zm14 6h-6v-6h6zm1-8h-7V9h7z",
+  forum: "M21 6h-2v9H6v2c0 .6.4 1 1 1h11l4 4V7c0-.6-.4-1-1-1zm-4 6V3c0-.6-.4-1-1-1H3c-.6 0-1 .4-1 1v14l4-4h10c.6 0 1-.4 1-1z",
+  school: "M5 13.200v4L12 21l7-3.800v-4L12 17zM12 3L1 9l11 6 9-4.900V17h2V9z",
+  news: "M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-5 14H7v-2h7zm3-4H7v-2h10zm0-4H7V7h10z",
+  ads: "M16 6l2.3 2.3-4.9 4.900-4-4L2 16.600 3.400 18l6-6 4 4 6.300-6.300L22 12V6z",
+  dashboard: "M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z",
+  trophy: "M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1c0 2.5 1.900 4.600 4.4 4.9a5 5 0 0 0 3.6 3V19H7v2h10v-2h-4v-3.1a5 5 0 0 0 3.6-3C19.100 12.600 21 10.500 21 8V7a2 2 0 0 0-2-2zM5 8V7h2v3.800C5.800 10.400 5 9.300 5 8zm14 0c0 1.300-.8 2.400-2 2.800V7h2z",
+  settings: "M10 2h4l.5 3 2.6-1.5 3.4 3.4L19 9.500l3 .5v4l-3 .5 1.500 2.600-3.400 3.4-2.600-1.5-.5 3h-4l-.5-3-2.6 1.500-3.400-3.400L5 14.500 2 14v-4l3-.5-1.5-2.6 3.400-3.400L9.500 5zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z",
+  menu: "M3,18h18v-2H3v2zM3,13h18v-2H3v2zM3,6v2h18V6H3z",
+  search: "M15.5,14h-.8l-.3-.3A6.5,6.5 0,1 0,14 14.4l.3.3v.8l5,5 1.5-1.5-5-5zM9.5,14a4.5,4.5 0,1 1,0-9 4.5,4.5 0,0 1,0 9z",
+  people: "M16,11a3,3 0,1 0,0-6 3,3 0,0 0,0 6zM8,11a3,3 0,1 0,0-6 3,3 0,0 0,0 6zM8,13c-2.3,0-7,1.2-7,3.5V19h14v-2.5c0-2.3-4.7-3.5-7-3.5zM16,13l-1,.1c1.2.8,2,2,2,3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z",
+  chat: "M20,2H4C2.9,2 2,2.9 2,4v18l4,-4h14c1.1,0 2,-.9 2,-2V4C22,2.9 21.1,2 20,2z",
+  add: "M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  videos: "M12,2a10,10 0,1 0,0 20,10 10,0 0,0 0,-20zM10,16.5v-9l6,4.5z",
+  comment: "M20,2H4c-1.1,0 -2,.9 -2,2v18l4,-4h14c1.1,0 2,-.9 2,-2V4c0,-1.1 -.9,-2 -2,-2zM20,16H5.2L4,17.2V4h16v12z",
+  heart: "M16.5,3c-1.74,0 -3.41,.81 -4.5,2.09C10.91,3.81 9.24,3 7.5,3 4.42,3 2,5.42 2,8.5c0,3.78 3.4,6.86 8.55,11.54L12,21.35l1.45,-1.32C18.6,15.36 22,12.28 22,8.5 22,5.42 19.58,3 16.5,3zM12.1,18.55l-.1,.1 -.1,-.1C7.14,14.24 4,11.39 4,8.5 4,6.5 5.5,5 7.5,5c1.54,0 3.04,.99 3.57,2.36h1.87C13.46,5.99 14.96,5 16.5,5c2,0 3.5,1.5 3.5,3.5 0,2.89 -3.14,5.74 -7.9,10.05z",
+  views: "M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.500 11 7.500s9.300-3.100 11-7.500c-1.700-4.400-6-7.500-11-7.500zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  save: "M17,3H7c-1.1,0-2,.9-2,2v16l7-3 7,3V5c0-1.1-.9-2-2-2zM17,18l-5-2.2L7,18V5h10z",
+  more: "M6,10a2,2 0,1 0,0 4,2 2,0 0,0 0,-4zM12,10a2,2 0,1 0,0 4,2 2,0 0,0 0,-4zM18,10a2,2 0,1 0,0 4,2 2,0 0,0 0,-4z",
+  wallet: "M4 4h15a2 2 0 0 1 2 2v1h-8a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h8v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm9 5h9v6h-9zm3 1.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z",
+  camera: "M9 3L7.200 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.200L15 3zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  verified: "M12,2a10,10 0,1 0,0 20,10 10,0 0,0 0,-20zM10,17l-5,-5 1.4,-1.4 3.6,3.6 7.6,-7.6L19,8z"
+}
+
+function el(tag, props = {}, ...kids) {
+  const node = Object.assign(document.createElement(tag), props)
+  node.append(...kids.filter(k => k !== null && k !== undefined && k !== false && k !== ""))
+  return node
+}
+
+function icon(name) {
+  const box = el("span")
+  box.innerHTML = `<svg viewBox="0 0 24 24"><path d="${PATHS[name]}"/></svg>`
+  return box.firstChild
+}
+
+async function get(query) {
+  const { data, error } = await query
+  if (error) throw error
+  return data
+}
+
+async function people(rows) {
+  const ids = [...new Set(rows.filter(r => !r.is_anonymous).map(r => r.user_id))]
+  if (!ids.length) return {}
+  const list = await get(db.from("users").select("id,name,avatar_url,verified,badge_label,school,level,creator_mode").in("id", ids))
+  return Object.fromEntries(list.map(u => [u.id, u]))
+}
+
+function ago(date) {
+  const s = (Date.now() - new Date(date)) / 1000
+  if (s < 3600) return Math.max(1, Math.floor(s / 60)) + "m"
+  if (s < 86400) return Math.floor(s / 3600) + "h"
+  if (s < 604800) return Math.floor(s / 86400) + "d"
+  return new Date(date).toLocaleDateString()
+}
+
+function media(url, type) {
+  if (!url) return null
+  if (type === "video") return el("video", { className: "media", src: url, controls: true, preload: "metadata" })
+  if (type === "audio") return el("audio", { className: "media", src: url, controls: true })
+  return el("img", { className: "media", src: url, loading: "lazy" })
+}
+
+function item(row, users, ...rest) {
+  const user = row.is_anonymous ? null : users[row.user_id]
+  const name = row.is_anonymous ? "Anonymous" : row.user_id === me ? "Me" : user?.name || "User"
+  const link = user ? "#user/" + user.id : null
+  const pic = user?.avatar_url ? el("img", { className: "av", src: user.avatar_url }) : row.is_anonymous ? el("span", { className: "av anon" }, icon("views")) : el("span", { className: "av", textContent: name[0] })
+  return el("article", {},
+    el("a", link ? { href: link } : {}, pic),
+    el("div", { className: "body" },
+      el("div", { className: "head" }, el("a", link ? { className: "name", href: link } : { className: "name" }, name, user?.verified && icon("verified")), user && user.id !== me && relation(user), user?.badge_label && el("span", { className: "tag", textContent: user.badge_label })),
+      el("div", { className: "meta", textContent: [user?.school, user?.level && String(user.level).replace(/^(\d+)$/, "$1 Level"), ago(row.created_at) + " ago"].filter(Boolean).join(" \u00b7 ") }),
+      row.view_count !== undefined && row.user_id !== me && el("a", { className: "gift", href: "#soon/gift" }, icon("gift")),
+      ...rest))
+}
+
+function act(name, count, href) {
+  return el(href ? "a" : "span", href ? { href } : {}, icon(name), String(count || 0))
+}
+
+async function cards(posts) {
+  if (!posts.length) return [el("p", { className: "pad", textContent: "No posts yet" })]
+  const ids = posts.map(p => p.id)
+  const me = (await db.auth.getSession()).data.session.user.id
+  const [users, files, likes, talk] = await Promise.all([
+    people(posts),
+    get(db.from("post_media").select("post_id,media_url,media_type").in("post_id", ids).order("position")),
+    get(db.from("post_likes").select("post_id,user_id").in("post_id", ids)),
+    get(db.from("comments").select("post_id").in("post_id", ids))
+  ])
+  const open = p => p.visibility !== "subscribers" || p.is_anonymous || p.user_id === me || subs.has(p.user_id)
+  const secret = posts.filter(p => p.visibility === "subscribers" && open(p)).map(p => p.id)
+  const full = secret.length ? await get(db.from("post_subscriber_content").select("post_id,content").in("post_id", secret)) : []
+  return posts.map(p => {
+    if (!open(p)) return item(p, users, lockedBox(p.user_id, users[p.user_id]?.name))
+    const body = full.find(f => f.post_id === p.id)?.content || p.content
+    const mine = files.filter(f => f.post_id === p.id)
+    const shown = mine.length ? mine.map(f => media(f.media_url, f.media_type)) : [media(p.media_url || p.image_url, p.media_type)]
+    return item(p, users,
+      body && text(body),
+      ...shown,
+      el("div", { className: "acts" },
+        act("comment", talk.filter(c => c.post_id === p.id).length, "#post/" + p.id),
+        like(p.id, likes.filter(l => l.post_id === p.id), me),
+        act("views", p.view_count),
+        save(p.id, p.save_count || 0),
+        share(p.id, p.user_id, users[p.user_id]?.name)))
+  })
+}
+
+function like(post, rows, me) {
+  let on = rows.some(r => r.user_id === me)
+  let count = rows.length
+  const button = el("button", { className: "like" })
+  const draw = () => {
+    button.classList.toggle("on", on)
+    button.replaceChildren(icon(on ? "heartOn" : "heart"), String(count || 0))
+  }
+  button.onclick = async () => {
+    button.disabled = true
+    const { error } = on
+      ? await db.from("post_likes").delete().eq("post_id", post).eq("user_id", me)
+      : await db.from("post_likes").insert({ post_id: post, user_id: me })
+    if (error) alert(error.message)
+    else {
+      on = !on
+      count += on ? 1 : -1
+      draw()
+    }
+    button.disabled = false
+  }
+  draw()
+  return button
+}
+
+function reply(post, parent) {
+  const input = el("input", { placeholder: "Write a comment", required: true, maxLength: 1000 })
+  const button = el("button", { textContent: "Send" })
+  const form = el("form", {}, input, button)
+  form.onsubmit = async e => {
+    e.preventDefault()
+    const content = input.value.trim()
+    if (!content) return
+    button.disabled = true
+    const { data } = await db.auth.getSession()
+    const { error } = await db.from("comments").insert({ post_id: post, user_id: data.session.user.id, content, parent_id: parent?.id ?? null, reply_to_user_id: parent && !parent.is_anonymous ? parent.user_id : null })
+    button.disabled = false
+    if (error) alert(error.message)
+    else render()
+  }
+  return form
+}
+
+function publicPosts() {
+  return db.from("posts").select(POST).or("visibility.in.(public,subscribers),user_id.eq." + me).eq("is_hidden", false).order("created_at", { ascending: false }).limit(30)
+}
+
+async function single(id) {
+  const posts = await get(publicPosts().eq("id", id))
+  if (!posts.length) return cards(posts)
+  const comments = await get(db.from("comments").select("id,parent_id,user_id,content,image_url,is_anonymous,created_at").eq("post_id", id).order("created_at"))
+  const users = await people(comments)
+  return [...await cards(posts), reply(id), ...thread(id, comments, users)]
+}
+
+async function profile(id) {
+  const count = (table, column) => db.from(table).select("*", { count: "exact", head: true }).eq(column, id)
+  const own = id === me
+  const [u, posts, followers, following, total, links, videos, session] = await Promise.all([
+    get(db.from("users").select("id,name,username,bio,avatar_url,cover_url,verified,initials,school,class,department,school_type,account_type,is_system_account,last_seen,total_likes_count,referral_code,website_links").eq("id", id).single()),
+    get(publicPosts().eq("user_id", id).eq("is_anonymous", false)),
+    count("creator_follows", "creator_id"),
+    count("creator_follows", "follower_id"),
+    count("posts", "user_id").eq("is_anonymous", false).eq("is_hidden", false),
+    get(db.from("chat_requests").select("id,sender_id,receiver_id,status").or("and(sender_id.eq." + me + ",receiver_id.eq." + id + "),and(sender_id.eq." + id + ",receiver_id.eq." + me + ")")),
+    get(db.from("videos").select("id,user_id,video_url,thumbnail_url,caption,created_at,like_count,comment_count,view_count,subscribers_only").eq("user_id", id).order("created_at", { ascending: false })),
+    db.auth.getSession()
+  ])
+  const system = u.is_system_account
+  const friends = links.some(r => r.status === "accepted")
+  const incoming = links.find(r => r.status === "pending" && r.sender_id === id)
+  const sent = links.some(r => r.sender_id === me && r.status !== "accepted")
+  const level = u.school_type === "graduated" ? "Graduated" : u.class
+  const label = [level, u.department].filter(x => x && x !== "Not set").join(" \u00b7 ")
+  const pills = !own && !system && u.account_type !== "regular" && (u.account_type === "parent" ? ""
+    : u.account_type === "school_owner" ? "School owner"
+    : [u.school, label].filter(Boolean).join(" \u00b7 "))
+  const videoLikes = videos.length ? (await db.from("video_likes").select("video_id", { count: "exact", head: true }).in("video_id", videos.map(v => v.id))).count || 0 : 0
+  const stat = (n, name) => el("div", {}, el("b", { textContent: n || 0 }), el("span", { textContent: name }))
+  const camera = () => el("a", { className: "cam", href: "#soon/photo", title: "Change photo" }, icon("camera"))
+
+  let actions = []
+  if (!own) {
+    if (!system && !friends) {
+      const main = el("button", { textContent: incoming ? "Accept" : sent ? "Requested" : "Connect", disabled: sent && !incoming })
+      main.onclick = async () => {
+        main.disabled = true
+        const { data, error } = incoming
+          ? await db.rpc("respond_chat_request", { p_request_id: incoming.id, p_accept: true })
+          : await db.from("chat_requests").insert({ sender_id: me, receiver_id: id })
+        if (error && error.code !== "23505" || data?.success === false) {
+          alert(error?.message || data.error)
+          main.disabled = false
+        } else render()
+      }
+      actions.push(main)
+    }
+    actions.push(follow(id))
+    if (friends) actions.push(el("a", { className: "msg", href: "#soon/chat", title: "Message" }, icon("chat")))
+  }
+
+  let referral = null
+  const code = own && (u.referral_code || (u.username || "").toUpperCase())
+  if (code) {
+    const copy = el("button", { textContent: "Copy" })
+    copy.onclick = async () => {
+      await navigator.clipboard.writeText(code)
+      copy.textContent = "Copied"
+    }
+    referral = el("div", { className: "ref" }, el("div", {}, el("span", { textContent: "REFERRAL CODE" }), el("b", { textContent: code })), copy)
+  }
+  const sites = [u.website_links].flat().filter(Boolean).map(l => el("a", { className: "site", textContent: l, target: "_blank", rel: "noopener", href: /^https?:\/\//i.test(l) ? l : "https://" + l }))
+
+  const open = own || subs.has(id)
+  const hidden = open ? videos.filter(v => v.subscribers_only).map(v => v.id) : []
+  if (hidden.length) {
+    const rows = await get(db.from("video_subscriber_content").select("video_id,video_url,thumbnail_url,caption").in("video_id", hidden))
+    for (const v of videos) {
+      const full = rows.find(r => r.video_id === v.id)
+      if (full) Object.assign(v, { video_url: full.video_url, thumbnail_url: full.thumbnail_url || v.thumbnail_url, caption: full.caption || v.caption })
+    }
+  }
+  const users = { [u.id]: u }
+  const locked = row => item(row, users, lockedBox(u.id, u.name))
+  const clip = v => v.subscribers_only && !open ? locked(v) : item(v, users,
+    v.caption && text(v.caption),
+    v.video_url ? el("video", { className: "media", src: v.video_url, poster: v.thumbnail_url || "", controls: true, preload: "none" }) : el("div", { className: "locked", textContent: "Subscribers only" }),
+    el("div", { className: "acts" }, act("comment", v.comment_count), act("heart", v.like_count), act("views", v.view_count)))
+  const none = message => [el("p", { className: "pad", textContent: message })]
+
+  const tabs = {
+    All: async () => cards(posts.filter(p => p.visibility !== "subscribers")),
+    Videos: async () => videos.length ? videos.map(clip) : none("No videos yet"),
+    Reposts: async () => {
+      const rows = await get(db.from("post_reposts").select("post_id").eq("user_id", id))
+      const [shared, quoted] = await Promise.all([
+        rows.length ? get(publicPosts().in("id", rows.map(r => r.post_id)).eq("is_anonymous", false)) : [],
+        get(publicPosts().eq("user_id", id).eq("is_anonymous", false).not("repost_of", "is", null))
+      ])
+      const all = [...new Map([...shared, ...quoted].map(p => [p.id, p])).values()]
+      if (!all.length) return none("No reposts yet")
+      const authors = await people(all)
+      return own ? cards(all) : cards(all.filter(p => authors[p.user_id]))
+    },
+    Subs: async () => {
+      const rows = await get(publicPosts().eq("user_id", id).eq("visibility", "subscribers").eq("is_anonymous", false))
+      const private_videos = videos.filter(v => v.subscribers_only)
+      if (!rows.length && !private_videos.length) return none("No subscribers-only posts yet")
+      const shown = rows.length ? await cards(rows) : []
+      return [...shown, ...private_videos.map(clip)]
+    }
+  }
+
+  const box = el("div")
+  const bar = el("div", { className: "tabs" })
+  let picked = ""
+  const show = async name => {
+    picked = name
+    for (const b of bar.children) b.classList.toggle("on", b.textContent === name)
+    box.replaceChildren(...none("Loading..."))
+    try {
+      const nodes = await tabs[name]()
+      if (picked === name) box.replaceChildren(...nodes)
+    } catch (e) {
+      if (picked === name) box.replaceChildren(...none("Could not load. " + e.message))
+    }
+  }
+  for (const name of Object.keys(tabs)) bar.append(el("button", { textContent: name, onclick: () => show(name) }))
+  await show("All")
+  const online = !own && !system && u.last_seen && Date.now() - new Date(u.last_seen) <= 300000
+
+  return [
+    el("div", { className: "banner" }, u.cover_url && el("img", { src: u.cover_url }), own && camera()),
+    el("div", { className: "prof" },
+      el("div", { className: "who" },
+        el("div", { className: "face" },
+          u.avatar_url ? el("img", { src: u.avatar_url }) : el("span", { textContent: u.initials || (u.name || "U")[0] }),
+          online && el("i"),
+          own && camera()),
+        el("div", {},
+          el("h1", {}, u.name || "User", u.verified && icon("verified"),
+            !own && !system && u.verified && follows.has(id) && !subs.has(id) && el("button", { className: "link", textContent: "Subscribe", onclick: () => subscribe(id, u.name) })),
+          u.username && el("div", { className: "handle", textContent: "@" + u.username }),
+          own && el("div", { className: "mail", textContent: session.data.session.user.email }))),
+      referral,
+      system && el("div", { className: "meta", textContent: "Official Discovr Community Account" }),
+      pills && el("div", { className: "meta", textContent: pills }),
+      el("p", { className: u.bio ? "" : "meta", textContent: u.bio || "No bio yet" }),
+      ...sites,
+      el("div", { className: "stats" }, stat(followers.count, "Followers"), stat(following.count, "Following"), stat((total.count || 0) + videos.length, "Posts"), stat((u.total_likes_count || 0) + videoLikes, "Likes")),
+      actions.length > 0 && el("div", { className: "pbtns" }, ...actions)),
+    bar,
+    box
+  ]
+}
+
+function login() {
+  const email = el("input", { type: "email", placeholder: "Email", required: true })
+  const password = el("input", { type: "password", placeholder: "Password", required: true })
+  const note = el("p")
+  const form = el("form", {}, el("h1", { textContent: "Discovr" }), email, password, el("button", { textContent: "Log in" }), note)
+  form.onsubmit = async e => {
+    e.preventDefault()
+    note.textContent = "Logging in..."
+    const { error } = await db.auth.signInWithPassword({ email: email.value, password: password.value })
+    if (error) note.textContent = error.message
+    else render()
+  }
+  return form
+}
+
+async function saved() {
+  if (!saves.size) return [el("p", { className: "pad", textContent: "No saved posts yet" })]
+  return cards(await get(publicPosts().in("id", [...saves])))
+}
+
+async function directory() {
+  const COLS = "id,name,school,department,class,school_type,account_type,initials,avatar_url,verified,bio,last_seen,created_at,followers_count,posts_count,total_likes_count,is_system_account"
+  const [self, list, links] = await Promise.all([
+    get(db.from("users").select(COLS).eq("id", me).single()),
+    get(db.from("users").select(COLS).eq("banned", false).neq("id", me).limit(500)),
+    get(db.from("chat_requests").select("id,sender_id,receiver_id,status").or("sender_id.eq." + me + ",receiver_id.eq." + me))
+  ])
+  const incoming = links.filter(r => r.receiver_id === me && r.status === "pending")
+  const senders = incoming.length ? await get(db.from("users").select(COLS).in("id", incoming.map(r => r.sender_id))) : []
+  const friends = new Set(links.filter(r => r.status === "accepted").map(r => r.sender_id === me ? r.receiver_id : r.sender_id))
+  const sent = new Set(links.filter(r => r.sender_id === me && r.status !== "accepted").map(r => r.receiver_id))
+  const age = d => d ? (Date.now() - new Date(d)) / 36e5 : Infinity
+  const same = (u, key) => u[key] && u[key] === self[key]
+  const score = u => (age(u.last_seen) <= 24 ? 50 : age(u.last_seen) <= 168 ? 30 : 0)
+    + (u.avatar_url ? 10 : 0) + (u.bio ? 5 : 0)
+    + (u.avatar_url && u.bio && u.school && u.department && (u.school_type === "graduated" || u.class) ? 15 : 0)
+    + (same(u, "school") ? 50 : 0) + (same(u, "department") ? 30 : 0) + (same(u, "class") ? 20 : 0)
+    + (u.followers_count || 0) * 0.2 + (u.posts_count || 0) + (u.total_likes_count || 0) * 0.1
+    + (age(u.created_at) <= 168 ? 20 : 0)
+
+  const respond = async (request, accept, name) => {
+    if (!confirm((accept ? "Accept " : "Decline ") + name + "'s chat request?")) return
+    const { data, error } = await db.rpc("respond_chat_request", { p_request_id: request.id, p_accept: accept })
+    if (error || data?.success === false) alert(error?.message || data.error || "That did not work")
+    else render()
+  }
+  const button = (label, cls, click) => {
+    const b = el("button", { textContent: label, className: cls })
+    if (click) b.onclick = click
+    else b.disabled = true
+    return b
+  }
+  const badge = u => u.verified && icon("verified")
+
+  const card = u => {
+    const request = incoming.find(r => r.sender_id === u.id)
+    let actions
+    if (u.is_system_account) actions = [follow(u.id)]
+    else if (friends.has(u.id)) actions = [button("Message", "main", () => location.hash = "#soon/chat")]
+    else if (request) actions = [button("Accept", "main", () => respond(request, true, u.name)), button("\u2715", "no", () => respond(request, false, u.name))]
+    else if (sent.has(u.id)) actions = [button("Requested", "off")]
+    else {
+      const connect = button("\uFF0B Connect", "soft", async () => {
+        connect.disabled = true
+        const { error } = await db.from("chat_requests").insert({ sender_id: me, receiver_id: u.id })
+        if (error && error.code !== "23505") {
+          alert(error.message)
+          connect.disabled = false
+        } else connect.textContent = "Requested"
+      })
+      actions = [connect]
+    }
+    const level = u.school_type === "graduated" ? "Graduated" : u.class
+    const sub = u.is_system_account ? "Official Discovr Community Account"
+      : u.account_type === "parent" ? "Parent"
+      : u.account_type === "school_owner" ? "School owner"
+      : [[u.department, level].filter(Boolean).join(" \u00b7 "), u.school].filter(Boolean).join("\n")
+    const tag = u.is_system_account ? ["Official", ""]
+      : friends.has(u.id) ? ["Mutual Friends", "red"]
+      : same(u, "department") ? ["Same Course", ""]
+      : same(u, "school") ? ["Same School", "gold"]
+      : age(u.created_at) <= 120 ? ["New Here", "green"] : null
+    const node = el("div", { className: "pc" },
+      el("a", { className: "cover-link", href: "#user/" + u.id },
+        u.avatar_url ? el("img", { src: u.avatar_url, loading: "lazy" }) : el("span", { textContent: u.initials || (u.name || "U")[0] })),
+      el("div", { className: "info" },
+        el("div", { className: "name" }, u.name || "User", badge(u)),
+        el("div", { className: "line", textContent: sub }),
+        tag && el("span", { className: "chip " + tag[1], textContent: tag[0] }),
+        el("div", { className: "row" }, ...actions)))
+    node.dataset.find = ((u.name || "") + " " + (u.school || "")).toLowerCase()
+    node.dataset.school = u.school || ""
+    return node
+  }
+
+  const cards = list.sort((a, b) => score(b) - score(a)).map(card)
+  const search = el("input", { type: "search", placeholder: "Search user or school name", hidden: true })
+  const schools = el("select", {}, el("option", { value: "", textContent: "All" }),
+    ...[...new Set(list.map(u => u.school).filter(Boolean))].sort().map(n => el("option", { value: n, textContent: n })))
+  const filter = () => {
+    const q = search.value.trim().toLowerCase()
+    for (const c of cards) c.hidden = !c.dataset.find.includes(q) || (schools.value && c.dataset.school !== schools.value)
+  }
+  search.oninput = filter
+  schools.onchange = filter
+  const find = button("", "round", () => {
+    search.hidden = !search.hidden
+    search.value = ""
+    search.focus()
+    filter()
+  })
+  find.append(icon("search"))
+
+  const requests = incoming.map(r => {
+    const u = senders.find(x => x.id === r.sender_id) || { id: r.sender_id, name: "User" }
+    return el("div", { className: "req" },
+      el("a", { href: "#user/" + u.id }, u.avatar_url ? el("img", { className: "av", src: u.avatar_url }) : el("span", { className: "av", textContent: u.initials || "U" })),
+      el("div", { className: "body" },
+        el("div", { className: "name" }, u.name || "User", badge(u)),
+        el("div", { className: "meta", textContent: same(u, "school") ? "\uD83D\uDCCD From your school" : u.school || "Wants to connect" })),
+      button("Accept", "yes", () => respond(r, true, u.name)),
+      button("\u2715", "no", () => respond(r, false, u.name)))
+  })
+
+  return [
+    el("div", { className: "phead" },
+      el("div", {}, el("h1", { textContent: "Discovr" }), schools),
+      find,
+      el("a", { className: "round", href: "#soon/schools" }, icon("school"))),
+    el("div", { className: "pad2" }, search),
+    el("p", { className: "lead", textContent: "Make connections" }),
+    requests.length > 0 && el("h2", {}, "Chat Requests ", el("span", { textContent: requests.length })),
+    ...requests,
+    el("div", { className: "grid" }, ...cards)
+  ]
+}
+
+let gChannel = null
+let gTimer = null
+
+function closeGroup() {
+  clearTimeout(gTimer)
+  if (gChannel) db.removeChannel(gChannel)
+  gChannel = null
+  document.body.classList.remove("chatting")
+}
+
+function watch(tables, run) {
+  gChannel = db.channel("web-groups-" + Date.now())
+  for (const table of tables) gChannel.on("postgres_changes", { event: "*", schema: "public", table }, () => {
+    clearTimeout(gTimer)
+    gTimer = setTimeout(run, 300)
+  })
+  gChannel.subscribe()
+}
+
+function sheet(...kids) {
+  const back = el("div", { className: "modal gsheet" })
+  const box = el("div", {}, ...kids)
+  back.append(box)
+  back.onclick = e => {
+    if (e.target === back) back.remove()
+  }
+  document.body.append(back)
+  return back
+}
+
+function option(label, action, danger) {
+  return el("button", { className: "opt" + (danger ? " danger" : ""), textContent: label, onclick: e => {
+    e.target.closest(".modal").remove()
+    action()
+  } })
+}
+
+async function attempt(action, after) {
+  try {
+    await action()
+    if (after) await after()
+  } catch (e) {
+    alert(e.message)
+  }
+}
+
+function groupPic(url, name, size) {
+  const style = "width:" + size + "px;height:" + size + "px"
+  return url ? el("img", { className: "av", src: url, style }) : el("span", { className: "av", textContent: (name || "G").slice(0, 1).toUpperCase(), style })
+}
+
+function sameDay(a, b) {
+  return a.toDateString() === b.toDateString()
+}
+
+function clock(date) {
+  return new Date(date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+}
+
+function listTime(value) {
+  if (!value) return ""
+  const date = new Date(value)
+  if (sameDay(date, new Date())) return clock(date)
+  if (sameDay(date, new Date(Date.now() - 86400000))) return "Yesterday"
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+}
+
+function dayLabel(value) {
+  const date = new Date(value)
+  if (sameDay(date, new Date())) return "Today"
+  if (sameDay(date, new Date(Date.now() - 86400000))) return "Yesterday"
+  return date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })
+}
+
+function privacyLabel(value) {
+  if (value === "public_open") return "Public \u00b7 anyone can join"
+  if (value === "public_request") return "Public \u00b7 join by request"
+  return "Private \u00b7 invite only"
+}
+
+function fileLabel(type) {
+  return { image: "\ud83d\udcf7 Photo", video: "\ud83c\udfa5 Video", audio: "\ud83c\udfa4 Voice note", pdf: "\ud83d\udcc4 Document", sticker: "Sticker" }[type] || "\ud83d\udcce Attachment"
+}
+
+function preview(g) {
+  const body = g.last_content ? g.last_content.replace(/\n/g, " ") : g.last_file_type ? fileLabel(g.last_file_type) : "No messages yet"
+  if (g.last_is_system || !g.last_content && !g.last_file_type) return body
+  const who = (g.last_sender_name || "").split(" ")[0]
+  return who ? who + ": " + body : body
+}
+
+function nameColor(id) {
+  const colors = ["#FF8A80", "#FFB74D", "#FFD54F", "#AED581", "#4DD0E1", "#64B5F6", "#BA68C8", "#F06292", "#4DB6AC", "#A1887F"]
+  let h = 0
+  for (const c of id) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0
+  return colors[Math.abs(h) % colors.length]
+}
+
+let groupTab = 0
+
+async function groups() {
+  let mine = []
+  let open = []
+  let asked = new Set()
+  let query = ""
+  const list = el("div")
+  const tabs = ["My groups", "Discover"].map((label, i) => el("button", { textContent: label, onclick: () => {
+    groupTab = i
+    draw()
+  } }))
+  const search = el("input", { placeholder: "Search groups", oninput: () => {
+    query = search.value.trim().toLowerCase()
+    draw()
+  } })
+
+  async function load() {
+    const [a, b, c] = await Promise.all([
+      run(db.rpc("my_groups_overview")),
+      get(db.from("groups").select("id,name,description,avatar_url,privacy").in("privacy", ["public_request", "public_open"]).order("created_at", { ascending: false }).limit(100)),
+      get(db.from("group_join_requests").select("group_id").eq("user_id", me).eq("status", "pending"))
+    ])
+    mine = a || []
+    open = b
+    asked = new Set(c.map(r => r.group_id))
+    draw()
+  }
+
+  function mineRow(g) {
+    const invite = g.my_status === "pending"
+    return el("a", { className: "grow", href: "#group/" + g.id },
+      groupPic(g.avatar_url, g.name, 54),
+      el("div", { className: "gmain" },
+        el("div", { className: "gline" }, el("b", { textContent: g.name }), !invite && el("small", { className: g.unread_count > 0 ? "hot" : "", textContent: listTime(g.last_created_at) })),
+        el("div", { className: "gline" },
+          el("span", { className: "gprev" + (invite ? " soft" : g.unread_count > 0 ? " new" : "") + (g.last_is_system ? " sys" : ""), textContent: invite ? "You were invited to join" : preview(g) }),
+          invite ? el("em", { textContent: "Invitation" }) : g.unread_count > 0 && el("em", { textContent: g.unread_count > 99 ? "99+" : String(g.unread_count) }))))
+  }
+
+  function publicRow(g) {
+    const member = mine.some(m => m.id === g.id)
+    const requested = asked.has(g.id)
+    const button = el("button", { className: "gbtn" + (member || requested ? " quiet" : ""), textContent: member ? "Open" : requested ? "Requested" : g.privacy === "public_open" ? "Join" : "Request" })
+    button.onclick = () => {
+      if (member) return location.hash = "#group/" + g.id
+      if (requested) return alert("Waiting for an admin to approve you")
+      button.disabled = true
+      attempt(async () => {
+        const result = await run(db.rpc("join_group", { p_group: g.id }))
+        if (result === "joined" || result === "already") return location.hash = "#group/" + g.id
+        alert("Request sent. An admin will review it.")
+        await load()
+      }, () => button.disabled = false)
+    }
+    return el("div", { className: "grow" },
+      groupPic(g.avatar_url, g.name, 54),
+      el("div", { className: "gmain" }, el("b", { textContent: g.name }), el("small", { className: "soft", textContent: privacyLabel(g.privacy) }), g.description && el("p", { textContent: g.description })),
+      button)
+  }
+
+  function empty(title, text) {
+    return el("div", { className: "gempty" }, el("span", {}, icon("people")), el("h3", { textContent: title }), el("p", { textContent: text }))
+  }
+
+  function draw() {
+    tabs.forEach((b, i) => b.className = i === groupTab ? "on" : "")
+    if (groupTab === 0) {
+      const found = mine.filter(g => !query || g.name.toLowerCase().includes(query))
+      const invites = found.filter(g => g.my_status === "pending")
+      const chats = found.filter(g => g.my_status !== "pending")
+      list.replaceChildren(...(found.length ? [
+        invites.length > 0 && el("h4", { textContent: "Invitations" }),
+        ...invites.map(mineRow),
+        invites.length > 0 && chats.length > 0 && el("h4", { textContent: "Chats" }),
+        ...chats.map(mineRow)
+      ].filter(Boolean) : [query ? empty("Nothing matches \"" + search.value.trim() + "\"", "Try a different name.") : empty("No groups yet", "Create a group for your class, hostel or friends, or find a public one in Discover.")]))
+    } else {
+      const found = open.filter(g => !query || g.name.toLowerCase().includes(query) || (g.description || "").toLowerCase().includes(query))
+      list.replaceChildren(...(found.length ? found.map(publicRow) : [empty("No public groups", query ? "Nothing matches \"" + search.value.trim() + "\"." : "Public groups will show up here for you to join.")]))
+    }
+  }
+
+  await load()
+  watch(["group_messages", "group_members"], () => load().catch(() => {}))
+  const head = pageHead("Groups")
+  head.append(el("a", { className: "gadd", href: "#soon/newgroup" }, icon("add")))
+  return [head, el("div", { className: "gtabs" }, ...tabs), el("div", { className: "pad2" }, search), list]
+}
+
+async function groupChat(id) {
+  const [rows, membership] = await Promise.all([
+    get(db.from("groups").select("id,name,description,avatar_url,send_permission,privacy").eq("id", id).limit(1)),
+    get(db.from("group_members").select("role,status").eq("group_id", id).eq("user_id", me).limit(1))
+  ])
+  const g = rows[0]
+  const mineRole = membership[0]
+  if (!g || !mineRole) return [pageHead("Group"), el("p", { className: "pad", textContent: "You are not in this group." })]
+
+  if (mineRole.status === "pending") {
+    const answer = accept => attempt(async () => {
+      await run(db.rpc("respond_group_invite", { p_group: id, p_accept: accept }))
+      if (accept) await render()
+      else location.hash = "#soon/forum"
+    })
+    return [pageHead(g.name), el("div", { className: "gempty" },
+      groupPic(g.avatar_url, g.name, 96),
+      el("h3", { textContent: g.name }),
+      el("p", { className: "soft", textContent: privacyLabel(g.privacy) }),
+      g.description && el("p", { textContent: g.description }),
+      el("p", { textContent: "You've been invited to join this group." }),
+      el("button", { textContent: "Accept invitation", onclick: () => answer(true) }),
+      el("button", { className: "plain danger", textContent: "Decline", onclick: () => answer(false) }))]
+  }
+
+  const admin = mineRole.role === "admin" || mineRole.role === "owner"
+  const canSend = g.send_permission === "all" || admin
+  const emojis = ["\ud83d\udc4d", "\u2764\ufe0f", "\ud83d\ude02", "\ud83d\ude2e", "\ud83d\ude22", "\ud83d\ude4f"]
+  const people = {}
+  let members = []
+  let reply = null
+  let shown = ""
+  const stream = el("div", { className: "gstream" })
+  const sub = el("small", { textContent: privacyLabel(g.privacy) })
+  const quoted = el("div", { className: "greply", hidden: true })
+  const input = el("textarea", { placeholder: "Message", rows: 1 })
+  const sendButton = el("button", { className: "gsend", textContent: "\u27a4", title: "Send" })
+
+  async function learn(ids) {
+    const missing = [...new Set(ids)].filter(x => x && !people[x])
+    if (!missing.length) return
+    const list = await get(db.from("users").select("id,name,avatar_url").in("id", missing))
+    for (const u of list) people[u.id] = u
+  }
+
+  const who = uid => uid === me ? "You" : people[uid]?.name || "Member"
+  const summary = m => m.content?.trim() ? m.content : m.file_type ? fileLabel(m.file_type) : ""
+
+  function setReply(m) {
+    reply = m
+    quoted.hidden = !m
+    if (!m) return quoted.replaceChildren()
+    quoted.replaceChildren(el("div", {}, el("b", { textContent: who(m.sender_id), style: "color:" + nameColor(m.sender_id) }), el("span", { textContent: summary(m) })), el("button", { textContent: "\u00d7", title: "Cancel reply", onclick: () => setReply(null) }))
+    input.focus()
+  }
+
+  async function react(m, emoji, current) {
+    await attempt(async () => {
+      const had = current.some(r => r.user_id === me && r.emoji === emoji)
+      await run(db.from("group_message_reactions").delete().eq("message_id", m.id).eq("user_id", me))
+      if (!had) await run(db.from("group_message_reactions").insert({ message_id: m.id, user_id: me, emoji, group_id: id }))
+    }, load)
+  }
+
+  function actions(m, reactions) {
+    const mine = m.sender_id === me
+    sheet(
+      canSend && el("div", { className: "gemojis" }, ...emojis.map(e => el("button", { textContent: e, className: reactions.some(r => r.user_id === me && r.emoji === e) ? "on" : "", onclick: ev => {
+        ev.target.closest(".modal").remove()
+        react(m, e, reactions)
+      } }))),
+      canSend && option("Reply", () => setReply(m)),
+      m.content?.trim() && option("Copy", () => navigator.clipboard.writeText(m.content)),
+      (mine || admin) && option("Delete", () => {
+        if (confirm(mine ? "Delete this message? It will be removed for everyone in the group." : "Delete this message? You're removing it as an admin.")) attempt(() => run(db.from("group_messages").delete().eq("id", m.id)), load)
+      }, true))
+  }
+
+  function attachment(m) {
+    if (!m.file_url) return null
+    if (m.view_once) return el("div", { className: "gdoc", textContent: "View once. Open it in the app." })
+    if (m.file_type === "sticker") return el("img", { className: "gsticker", src: m.file_url })
+    if (m.file_type === "image") return el("img", { className: "media", src: m.file_url, loading: "lazy" })
+    if (m.file_type === "video") return el("video", { className: "media", src: m.file_url, controls: true, preload: "metadata" })
+    if (m.file_type === "audio") return el("audio", { src: m.file_url, controls: true })
+    return el("a", { className: "gdoc", href: /^https:\/\//i.test(m.file_url) ? m.file_url : "#", target: "_blank", rel: "noopener", textContent: m.file_name || "Attachment" })
+  }
+
+  function draw(messages, reactions) {
+    const byId = Object.fromEntries(messages.map(m => [m.id, m]))
+    const nodes = []
+    let day = ""
+    let last = null
+    for (const m of messages) {
+      const label = dayLabel(m.created_at)
+      if (label !== day) {
+        nodes.push(el("div", { className: "gday", textContent: label }))
+        day = label
+        last = null
+      }
+      if (m.is_system) {
+        nodes.push(el("div", { className: "gday", textContent: m.content }))
+        last = null
+        continue
+      }
+      const mine = m.sender_id === me
+      const first = m.sender_id !== last
+      last = m.sender_id
+      const own = reactions.filter(r => r.message_id === m.id)
+      const original = m.reply_to_id && byId[m.reply_to_id]
+      const bubble = el("div", { className: "gbubble" },
+        !mine && first && el("b", { textContent: who(m.sender_id), style: "color:" + nameColor(m.sender_id) }),
+        m.reply_to_id && el("div", { className: "gquote", style: original ? "border-color:" + nameColor(original.sender_id) : "" }, el("b", { textContent: original ? who(original.sender_id) : "Message" }), el("span", { textContent: original ? summary(original) : "Deleted message" })),
+        attachment(m),
+        m.content && el("div", { className: "text", textContent: m.content }),
+        el("small", { textContent: clock(m.created_at) }))
+      bubble.onclick = e => {
+        if (!e.target.closest("a,audio,video")) actions(m, own)
+      }
+      const chips = emojis.concat(own.map(r => r.emoji)).filter((e, i, all) => all.indexOf(e) === i && own.some(r => r.emoji === e)).map(e => {
+        const count = own.filter(r => r.emoji === e).length
+        return el("button", { className: own.some(r => r.emoji === e && r.user_id === me) ? "on" : "", textContent: e + (count > 1 ? " " + count : ""), onclick: () => canSend && react(m, e, own) })
+      })
+      nodes.push(el("div", { className: "gmsg" + (mine ? " mine" : "") },
+        !mine && (first ? groupPic(people[m.sender_id]?.avatar_url, who(m.sender_id), 30) : el("span", { className: "gspace" })),
+        el("div", {}, bubble, chips.length > 0 && el("div", { className: "gchips" }, ...chips))))
+    }
+    stream.replaceChildren(...(nodes.length ? nodes : [el("div", { className: "gday", textContent: "No messages yet" })]))
+  }
+
+  async function load() {
+    const [latestRows, memberRows] = await Promise.all([
+      get(db.from("group_messages").select("*").eq("group_id", id).order("created_at", { ascending: false }).limit(400)),
+      get(db.from("group_members").select("user_id,role,status").eq("group_id", id))
+    ])
+    const messages = latestRows.filter(m => !(m.hidden_for || []).includes(me)).reverse()
+    members = memberRows.filter(m => m.status === "active")
+    const reactions = []
+    for (let i = 0; i < messages.length; i += 60) reactions.push(...await get(db.from("group_message_reactions").select("message_id,user_id,emoji").in("message_id", messages.slice(i, i + 60).map(m => m.id))))
+    await learn([...messages.map(m => m.sender_id), ...members.map(m => m.user_id)])
+    const names = members.map(m => m.user_id === me ? "You" : (people[m.user_id]?.name || "Member").split(" ")[0])
+    sub.textContent = members.length ? members.length + " members \u00b7 " + names.slice(0, 3).join(", ") + (names.length > 3 ? "\u2026" : "") : privacyLabel(g.privacy)
+    const atEnd = window.innerHeight + window.scrollY >= document.body.scrollHeight - 160
+    const newest = messages.length ? messages[messages.length - 1].id : ""
+    draw(messages, reactions)
+    if (newest !== shown && (atEnd || !shown)) setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 50)
+    shown = newest
+    await run(db.rpc("mark_group_read", { p_group: id }))
+  }
+
+  async function send() {
+    const content = input.value.trim()
+    if (!content || sendButton.disabled) return
+    sendButton.disabled = true
+    await attempt(async () => {
+      const row = { group_id: id, sender_id: me, content }
+      if (reply) row.reply_to_id = reply.id
+      await run(db.from("group_messages").insert(row))
+      input.value = ""
+      setReply(null)
+      shown = ""
+    }, load)
+    sendButton.disabled = false
+    input.focus()
+  }
+
+  sendButton.onclick = send
+  input.onkeydown = e => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault()
+      send()
+    }
+  }
+
+  function showMembers() {
+    sheet(el("h3", { textContent: g.name }), g.description && el("p", { textContent: g.description }), el("p", { className: "soft", textContent: privacyLabel(g.privacy) }),
+      ...members.map(m => el("a", { className: "gmember", href: "#user/" + m.user_id }, groupPic(people[m.user_id]?.avatar_url, who(m.user_id), 36), el("span", { textContent: who(m.user_id) }), m.role !== "member" && el("small", { textContent: m.role }))))
+  }
+
+  function leave() {
+    if (!confirm("Exit " + g.name + "? You'll leave the group and its chat history will be removed for you.")) return
+    attempt(async () => {
+      await db.rpc("hide_group_for_me", { p_group: id })
+      await db.rpc("leave_group_announce", { p_group: id })
+      await run(db.from("group_members").delete().eq("group_id", id).eq("user_id", me))
+      location.hash = "#soon/forum"
+    })
+  }
+
+  document.body.classList.add("chatting")
+  await load()
+  watch(["group_messages", "group_members", "group_message_reactions"], () => load().catch(() => {}))
+
+  const head = el("div", { className: "top ghead" },
+    el("button", { className: "back", textContent: "\u2039", title: "Back", onclick: () => location.hash = "#soon/forum" }),
+    groupPic(g.avatar_url, g.name, 40),
+    el("div", { className: "gtitle", onclick: showMembers }, el("b", { textContent: g.name }), sub),
+    el("button", { className: "gmore", title: "More", onclick: () => sheet(option("Group info", showMembers), option("Exit group", leave, true)) }, icon("more")))
+  const foot = canSend ? el("div", { className: "gfoot" }, quoted, el("div", { className: "gbar" }, input, sendButton)) : el("div", { className: "gfoot glocked", textContent: "Only admins can send messages in this group" })
+  return [head, stream, foot]
+}
+
+function soon() {
+  return [el("div", { className: "pad", textContent: "Coming to the web soon." })]
+}
+
+function pageHead(title) {
+  return el("div", { className: "top" }, el("button", { className: "back", textContent: "\u2039", title: "Back", onclick: () => history.length > 1 ? history.back() : location.hash = "#feed" }), el("h1", { textContent: title }))
+}
+
+async function run(query) {
+  const { data, error } = await query
+  if (error || data?.success === false) throw new Error(error?.message || data.error || "That did not work")
+  return data
+}
+
+function field(label, input) {
+  return el("label", { className: "field" }, el("span", { textContent: label }), input)
+}
+
+function card(title, keys, ...kids) {
+  const node = el("section", { className: "set" }, el("h3", { textContent: title }), ...kids)
+  node.dataset.find = (title + " " + keys).toLowerCase()
+  return node
+}
+
+function flip(label, column, value) {
+  const box = el("input", { type: "checkbox", className: "switch", checked: value })
+  box.onchange = async () => {
+    box.disabled = true
+    try {
+      await run(db.from("users").update({ [column]: box.checked }).eq("id", me))
+    } catch (e) {
+      box.checked = !box.checked
+      alert("Could not save setting")
+    }
+    box.disabled = false
+  }
+  return el("label", { className: "flip" }, el("span", { textContent: label }), box)
+}
+
+async function settings() {
+  const result = await run(db.rpc("get_my_user_row"))
+  const row = [result].flat()[0] || {}
+  const email = (await db.auth.getSession()).data.session.user.email
+
+  const name = el("input", { value: row.username || "", maxLength: 20, placeholder: "your_username" })
+  const nameNote = el("p", { className: "meta", textContent: "3 to 20 letters, numbers or underscores" })
+  const nameSave = el("button", { textContent: "Save Username" })
+  nameSave.onclick = async () => {
+    const value = name.value.trim().toLowerCase()
+    if (!/^[a-z0-9_]{3,20}$/.test(value)) return nameNote.textContent = "Use 3 to 20 letters, numbers or underscores"
+    if (value === row.username) return nameNote.textContent = "That's already your username"
+    nameSave.disabled = true
+    try {
+      const free = await run(db.rpc("username_available", { u: value }))
+      if (free === false) nameNote.textContent = "Already taken"
+      else {
+        await run(db.from("users").update({ username: value }).eq("id", me))
+        row.username = name.value = value
+        nameNote.textContent = "Saved"
+      }
+    } catch (e) {
+      nameNote.textContent = "Couldn't save. It may be taken."
+    }
+    nameSave.disabled = false
+  }
+
+  const bio = el("textarea", { value: row.bio || "", rows: 3, placeholder: "Write something about yourself\u2026" })
+  const links = el("div")
+  const addLink = value => {
+    const input = el("input", { value, placeholder: "yourwebsite.com" })
+    const line = el("div", { className: "linkrow" }, input, el("button", { className: "text-button", textContent: "\u2715", title: "Remove link", onclick: () => line.remove() }))
+    links.append(line)
+  }
+  for (const l of [row.website_links].flat().filter(Boolean)) addLink(l)
+  const save = el("button", { textContent: "Save Changes" })
+  save.onclick = async () => {
+    const list = [...new Set([...links.querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean))]
+    if (list.length > 20) return alert("You can add up to 20 links")
+    save.disabled = true
+    try {
+      await run(db.from("users").update({ bio: bio.value.trim(), website_links: list }).eq("id", me))
+      save.textContent = "Saved"
+    } catch (e) {
+      alert("Save failed")
+    }
+    save.disabled = false
+  }
+
+  const send = async message => {
+    await run(db.from("feedbacks").insert({ user_id: me, user_name: row.name || "", user_email: email, message }))
+  }
+  const feedback = el("textarea", { rows: 3, placeholder: "Share your thoughts, feature requests, or bug reports..." })
+  const sendButton = el("button", { textContent: "Send Feedback" })
+  sendButton.onclick = async () => {
+    if (!feedback.value.trim()) return alert("Please enter a message")
+    sendButton.disabled = true
+    try {
+      await send(feedback.value.trim())
+      feedback.value = ""
+      alert("Thank you for your feedback!")
+    } catch (e) {
+      alert("Failed to send")
+    }
+    sendButton.disabled = false
+  }
+  const ideas = ["Add Disappearing Message feature.", "The app isn't easy to understand/use.", "Login takes too long.", "The app is slow.", "Add View Once feature.", "Add voice notes.", "The app is good, nice idea!", "Love the app, keep it up!", "Great platform for students!"].map(idea => {
+    const chip = el("button", { className: "idea", textContent: idea })
+    chip.onclick = async () => {
+      chip.disabled = true
+      try {
+        await send(idea)
+        chip.textContent = "Sent!"
+      } catch (e) {
+        chip.disabled = false
+        alert("Failed to send")
+      }
+    }
+    return chip
+  })
+
+  const code = el("input", { inputMode: "numeric", placeholder: "Code from your email", autocomplete: "one-time-code" })
+  const first = el("input", { type: "password", placeholder: "New password", autocomplete: "new-password" })
+  const second = el("input", { type: "password", placeholder: "Confirm new password", autocomplete: "new-password" })
+  const passNote = el("p", { className: "meta" })
+  const change = el("button", { textContent: "Change password" })
+  const steps = el("div", { hidden: true }, code, first, second, change)
+  const start = el("button", { className: "text-button", textContent: "Change password" })
+  let verified = false
+  start.onclick = async () => {
+    start.disabled = true
+    const { error } = await db.auth.resetPasswordForEmail(email)
+    passNote.textContent = error ? error.message : "A code is on its way to " + email + ". Check your spam folder too."
+    steps.hidden = !!error
+    start.disabled = false
+  }
+  change.onclick = async () => {
+    if (!verified && code.value.trim().length < 6) return passNote.textContent = "Enter the code from your email"
+    if (first.value.length < 6) return passNote.textContent = "Password must be at least 6 characters"
+    if (first.value !== second.value) return passNote.textContent = "Passwords don't match"
+    change.disabled = true
+    if (!verified) {
+      const { error } = await db.auth.verifyOtp({ email, token: code.value.trim(), type: "recovery" })
+      if (error) {
+        change.disabled = false
+        return passNote.textContent = error.message
+      }
+      verified = true
+      code.hidden = true
+    }
+    const { error } = await db.auth.updateUser({ password: first.value })
+    change.disabled = false
+    passNote.textContent = error ? error.message : "Your password has been changed. You are still signed in."
+    steps.hidden = !error
+  }
+
+  const out = el("button", { className: "text-button", textContent: "Logout" })
+  out.onclick = async () => {
+    if (!confirm("Log out? You'll need to sign in again to access your account.")) return
+    await db.auth.signOut()
+    location.hash = ""
+    render()
+  }
+
+  const cards = [
+    card("Personal Info", "bio profile username website", field("Username", name), nameNote, nameSave, field("Bio", bio), links, el("button", { className: "text-button", textContent: "Add link", onclick: () => addLink("") }), save),
+    card("Notifications", "followed posts comment",
+      flip("Notify me when people I follow post", "notify_followed_posts", row.notify_followed_posts !== false),
+      flip("Notify me when someone comments on my post", "notify_comment_on_post", !!row.notify_comment_on_post)),
+    card("Privacy", "profile picture online status visibility",
+      flip("Allow others to view my profile picture", "allow_profile_view", !!row.allow_profile_view),
+      flip("Show my online status", "show_online_status", row.show_online_status !== false)),
+    card("Support", "feedback help contact", feedback, sendButton),
+    card("Feedback suggestions", "ideas support", el("div", { className: "ideas" }, ...ideas)),
+    card("Session & account", "change password delete account logout log out sign out", start, passNote, steps, el("a", { className: "text-button danger", href: "/delete-account/", textContent: "Delete account" }), out)
+  ]
+  const none = el("p", { className: "pad", textContent: "No settings found", hidden: true })
+  const search = el("input", { type: "search", placeholder: "Search settings..." })
+  search.oninput = () => {
+    const q = search.value.trim().toLowerCase()
+    for (const c of cards) c.hidden = !c.dataset.find.includes(q)
+    none.hidden = cards.some(c => !c.hidden)
+  }
+  return [pageHead("Settings"), el("div", { className: "pad2" }, search), ...cards, none]
+}
+
+function tabBar(items, pick) {
+  const bar = el("div", { className: "tabs" })
+  for (const [key, label] of items) {
+    const b = el("button", { textContent: label })
+    b.onclick = () => {
+      for (const t of bar.children) t.classList.toggle("on", t === b)
+      pick(key)
+    }
+    bar.append(b)
+  }
+  bar.firstChild.classList.add("on")
+  return bar
+}
+
+function person(u, ...rest) {
+  const pic = u.avatar_url ? el("img", { className: "av", src: u.avatar_url }) : el("span", { className: "av", textContent: (u.name || "S")[0] })
+  return [pic, el("div", { className: "body" }, el("div", { className: "name", textContent: u.name || "Someone" }), u.username && el("div", { className: "meta", textContent: "@" + u.username })), ...rest]
+}
+
+const refNames = new Map()
+
+function leaderboard() {
+  const mine = el("p", { className: "mine-rank", hidden: true })
+  const list = el("div")
+  let picked = "all"
+  const load = async key => {
+    picked = key
+    mine.hidden = true
+    list.replaceChildren(el("p", { className: "pad", textContent: "Loading\u2026" }))
+    try {
+      const res = await run(db.rpc("get_referral_leaderboard", key === "30d" ? { p_days: 30 } : {}))
+      if (picked !== key) return
+      const me_ = res.me
+      mine.textContent = me_ ? "Your rank: #" + me_.rank + " with " + me_.referrals + (me_.referrals === 1 ? " referral" : " referrals") : "You haven't referred anyone yet. Share your link to join the race."
+      mine.hidden = false
+      const rows = (res.top || []).map(u => {
+        refNames.set(u.id, u.name)
+        const line = el("div", { className: "rank" }, el("b", { className: "place place" + u.rank, textContent: u.rank }),
+          ...person(u, el("div", { className: "score" }, el("b", { textContent: u.referrals }), el("span", { textContent: u.referrals === 1 ? "referral" : "referrals" })), u.id !== me && follow(u.id)))
+        line.onclick = e => {
+          if (!e.target.closest("button")) location.hash = "#referred/" + u.id
+        }
+        return line
+      })
+      list.replaceChildren(...(rows.length ? rows : [el("p", { className: "pad", textContent: "No referrals yet. Be the first on the board!" })]))
+    } catch (e) {
+      if (picked === key) list.replaceChildren(el("button", { className: "text-button", textContent: "Couldn't load the leaderboard. Tap to retry", onclick: () => load(key) }))
+    }
+  }
+  const bar = tabBar([["all", "All time"], ["30d", "Last 30 days"]], load)
+  load("all")
+  return [pageHead("Referral leaderboard"), bar, mine, list]
+}
+
+async function referred(id) {
+  const res = await run(db.rpc("get_referred_users", { p_referrer: id }))
+  const who = refNames.get(id) || "This user"
+  const rows = (res.users || []).map(u => el("a", { className: "rank", href: "#user/" + u.id },
+    ...person(u, el("span", { className: "meta", textContent: "Joined " + new Date(u.joined_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) }))))
+  return [pageHead("Referrals"), el("p", { className: "mine-rank", textContent: who + " referred " + res.total + (res.total === 1 ? " person" : " people") }),
+    ...(rows.length ? rows : [el("p", { className: "pad", textContent: "Nobody joined with this link yet" })])]
+}
+
+async function news() {
+  const cats = await get(db.from("news_categories").select("slug,label").order("sort_order"))
+  const labels = Object.fromEntries(cats.map(c => [c.slug, c.label]))
+  const list = el("div")
+  const more = el("button", { className: "text-button", textContent: "Load more", hidden: true })
+  let picked = "all"
+  let before = null
+  let turn = 0
+  const story = n => el("a", { className: "story", target: "_blank", rel: "noopener", href: /^https?:\/\//i.test(n.url) ? n.url : "#soon/news" },
+    el("div", {},
+      el("div", { className: "meta", textContent: [labels[n.category] || n.category, n.source_name, ago(n.published_at)].filter(Boolean).join(" \u00b7 ") }),
+      el("b", { textContent: n.title }),
+      n.summary && el("p", { textContent: n.summary })),
+    n.image_url && el("img", { src: n.image_url, loading: "lazy", referrerPolicy: "no-referrer" }))
+  const load = async append => {
+    const mine = ++turn
+    more.hidden = true
+    if (!append) {
+      before = null
+      list.replaceChildren(el("p", { className: "pad", textContent: "Loading\u2026" }))
+    }
+    try {
+      let query = db.from("news_items").select("id,title,summary,image_url,url,source_name,category,published_at").order("published_at", { ascending: false }).limit(30)
+      if (picked !== "all") query = query.eq("category", picked)
+      if (before) query = query.lt("published_at", before)
+      const rows = await get(query)
+      if (mine !== turn) return
+      if (!append) list.replaceChildren()
+      list.append(...rows.map(story))
+      if (!list.children.length) list.append(el("p", { className: "pad", textContent: "No news here yet" }))
+      before = rows.at(-1)?.published_at || before
+      more.hidden = rows.length < 30
+    } catch (e) {
+      if (mine !== turn) return
+      if (append) more.hidden = false
+      else list.replaceChildren(el("button", { className: "text-button", textContent: "Couldn't load news. Tap to retry", onclick: () => load(false) }))
+    }
+  }
+  more.onclick = () => load(true)
+  const bar = tabBar([["all", "All"], ...cats.map(c => [c.slug, c.label])], key => {
+    picked = key
+    load(false)
+  })
+  load(false)
+  return [pageHead("News"), bar, list, more]
+}
+
+async function price() {
+  const { data } = await db.from("creator_subscription_settings").select("price").eq("creator_id", me).maybeSingle()
+  const input = el("input", { type: "number", inputMode: "numeric", placeholder: "e.g. 1500", value: data?.price ? Math.trunc(data.price) : "" })
+  const note = el("p", { className: "meta" })
+  const save = el("button", { textContent: "Save" })
+  save.onclick = async () => {
+    const value = Number(input.value)
+    if (!input.value || !Number.isInteger(value)) return note.textContent = "Enter a price in naira"
+    save.disabled = true
+    try {
+      await run(db.rpc("set_subscription_price", { p_price: value }))
+      note.textContent = "Price saved"
+    } catch (e) {
+      note.textContent = e.message
+    }
+    save.disabled = false
+  }
+  return [pageHead("Subscription price"), el("div", { className: "pad" }, el("p", { textContent: "Monthly, in naira. Between \u20a6500 and \u20a620,000. Subscribers pay from their wallets." }), input, save, note)]
+}
+
+async function newGroup() {
+  const links = await get(db.from("chat_requests").select("sender_id,receiver_id").eq("status", "accepted").or("sender_id.eq." + me + ",receiver_id.eq." + me))
+  const ids = links.map(r => r.sender_id === me ? r.receiver_id : r.sender_id)
+  const friends = ids.length ? await get(db.from("users").select("id,name,avatar_url").in("id", ids).order("name")) : []
+  const name = el("input", { maxLength: 60, placeholder: "Group name", required: true })
+  const about = el("textarea", { maxLength: 300, rows: 3, placeholder: "Description" })
+  const pick = list => el("select", {}, ...list.map(([value, textContent]) => el("option", { value, textContent })))
+  const privacy = pick([["private", "Private: only people you invite can join"], ["public_request", "Public by request: admins approve"], ["public_open", "Public: anyone can join"]])
+  const sending = pick([["all", "Everyone can send messages"], ["admin", "Only admins can send messages"]])
+  for (const box of [privacy, sending]) box.style.cssText = "width:100%;padding:14px;margin-top:12px;border:0;border-radius:14px;background:var(--input);color:var(--text);font:inherit"
+  const people = friends.map(u => {
+    const box = el("input", { type: "checkbox", className: "switch", value: u.id })
+    return el("label", { className: "flip" }, el("span", { textContent: u.name || "User" }), box)
+  })
+  const button = el("button", { textContent: "Create group" })
+  const form = el("form", {}, name, about, privacy, sending, el("h2", { textContent: "Add people" }), ...(people.length ? people : [el("p", { className: "meta", textContent: "No friends to add yet" })]), button)
+  form.onsubmit = async e => {
+    e.preventDefault()
+    if (!name.value.trim()) return
+    button.disabled = true
+    try {
+      const made = await run(db.rpc("create_group", { p_name: name.value.trim(), p_description: about.value.trim(), p_privacy: privacy.value, p_send_permission: sending.value, p_avatar_url: null, p_member_ids: [...form.querySelectorAll("input.switch:checked")].map(i => i.value) }))
+      location.replace("#group/" + made)
+    } catch (err) {
+      alert(err.message)
+      button.disabled = false
+    }
+  }
+  return [pageHead("New group"), form]
+}
+
+async function dashboard() {
+  const body = el("div")
+  const pills = el("div", { className: "pills" })
+  let days = 28
+  let tab = "overview"
+  let data = null
+  let earn = null
+  let program = null
+  let turn = 0
+  const num = n => Number(n || 0).toLocaleString("en-US")
+  const naira = n => "\u20a6" + num(n)
+  const day = v => new Date(v).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+  const note = (t, cls) => el("p", { className: "note " + (cls || ""), textContent: t })
+  const head = t => el("h2", { textContent: t })
+  const grid = (...k) => el("div", { className: "cards" }, ...k)
+  const stat = (label, value, cur, prev) => {
+    let change = null
+    if (prev !== undefined) {
+      const pct = prev ? Math.round((cur - prev) / prev * 100) : null
+      const word = (cur || 0) === (prev || 0) ? "No change" : pct === null ? "New this period" : (pct > 0 ? "+" : "") + pct + "% vs previous"
+      change = el("small", { className: cur > prev ? "up" : "", textContent: word })
+    }
+    return el("div", { className: "box" }, el("span", { textContent: label }), el("b", { textContent: value }), change)
+  }
+  const chart = key => {
+    const rows = data.series || []
+    const max = Math.max(1, ...rows.map(r => r[key] || 0))
+    const bars = rows.map(r => el("i", { title: day(r.day) + ": " + (r[key] || 0), style: "height:" + (r[key] || 0) / max * 100 + "%" }))
+    return el("div", { className: "box" },
+      el("span", { textContent: num(rows.reduce((t, r) => t + (r[key] || 0), 0)) + " in total" }),
+      el("div", { className: "bars" }, ...bars),
+      rows.length > 0 && el("div", { className: "ends" }, el("span", { textContent: day(rows[0].day) }), el("span", { textContent: day(rows.at(-1).day) })))
+  }
+  const entry = clip => o => el("a", { className: "box item", href: clip ? "#soon/videos" : "#post/" + o.id },
+    o.thumb ? el("img", { src: o.thumb }) : el("i"),
+    el("div", {}, el("span", { textContent: (o.text || "").trim() || (clip ? "Untitled clip" : "Media post") }),
+      el("small", { textContent: num(o.views) + " views \u00b7 " + num(o.likes) + " likes \u00b7 " + num(o.comments) + " comments" + (clip ? " \u00b7 " + num(o.shares) + " shares" : "") })))
+  const face = (id, name, url, sub, side) => el("a", { className: "box item", href: "#user/" + id },
+    url ? el("img", { className: "av", src: url }) : el("span", { className: "av", textContent: (name || "U")[0] }),
+    el("div", {}, el("b", { textContent: name || "User" }), el("small", { textContent: sub })),
+    side && el("em", { textContent: side }))
+  const list = (rows, draw, empty) => rows?.length ? rows.map(draw) : [note(empty)]
+
+  const views = {
+    overview: () => {
+      const c = data.cur || {}
+      const p = data.prev || {}
+      const out = []
+      if (earn) out.push(el("div", { className: "box" }, el("h3", { textContent: "Content earnings" }),
+        el("p", { className: "soft", textContent: num(earn.q28) + " qualified views in the last 28 days" }),
+        el("p", { textContent: !earn.enabled ? "Content earnings are not switched on yet. Your views are still being counted." : earn.reached_min ? "You have reached the minimum number of qualified views." : "You need " + num(Math.max(0, earn.min_views - earn.q90)) + " more qualified views in 90 days to start earning." }),
+        data.verified && el("a", { className: "go", href: location.hash, textContent: "See earnings", onclick: () => select("earnings") })))
+      if (program) out.push(el("div", { className: "box" }, el("h3", { textContent: "Refer and earn" }),
+        el("p", { className: "soft", textContent: program.enabled ? "Refer someone and earn " + (program.percent ?? 10) + "% of everything they pay for, or get gifted. It goes straight to your wallet. Your referral code is on your profile." : "Referral earnings are paused right now. Your referrals and your rank are still counted." }),
+        el("p", { textContent: "You have referred " + num(program.referred_count) + (program.referred_count === 1 ? " person" : " people") + " and earned " + naira(program.earned_total) + " so far." }),
+        el("a", { className: "go", href: "#soon/leaderboard", textContent: "See the referral leaderboard" })))
+      const items = [["Views", "views"], ["Likes", "likes"], ["Comments", "comments"], ["Shares", "shares"], ["Saves", "saves"], ["Reposts", "reposts"], ["New followers", "follows"]]
+      out.push(grid(...items.map(([l, k]) => stat(l, num(c[k]), c[k] || 0, p[k] || 0))), head("Views per day"), chart("views"), head("Likes per day"), chart("likes"))
+      if (!data.verified) out.push(note("Earnings and subscribers are available to verified creators."))
+      return out
+    },
+    earnings: () => {
+      if (!earn) return [note("Couldn't load your earnings")]
+      const nc = earn.not_counted || {}
+      return [grid(stat("Qualified views, 7 days", num(earn.q7)), stat("Qualified views, 28 days", num(earn.q28)), stat("Qualified views, 90 days", num(earn.q90)), stat("Needed in 90 days", num(earn.min_views))),
+        head(earn.reached_min ? "You have reached the minimum number of qualified views." : "You need " + num(Math.max(0, earn.min_views - earn.q90)) + " more qualified views in the last 90 days."),
+        note(earn.enabled ? "Content earnings are switched on." : "Content earnings are not switched on yet. Your qualified views are being counted in the meantime."),
+        head("Views that did not count (28 days)"),
+        note("Watched less than 5 seconds: " + num(nc.short_watch), "soft"),
+        note("Clip shorter than 10 seconds: " + num(nc.short_clip), "soft"),
+        note("Viewer not verified: " + num(nc.unverified_viewer), "soft"),
+        head("How it works"),
+        note("A qualified view is a verified viewer watching at least 5 seconds of a clip that is at least 10 seconds long. Your own views and repeat views from the same person on the same day do not count. Reposted or copied content does not earn. Money you earn is held briefly before you can withdraw it.")]
+    },
+    content: () => [note("Ranked by views in the last " + data.days + " days."), head("Top posts"), ...list(data.top_posts, entry(false), "No posts yet"), head("Top clips"), ...list(data.top_clips, entry(true), "No clips yet")],
+    audience: () => [grid(stat("Followers", num(data.followers)), stat("New followers", num(data.cur?.follows), data.cur?.follows || 0, data.prev?.follows || 0)),
+      head("New followers per day"), chart("follows"), head("Top fans"), note("People who liked and commented the most in this period."),
+      ...list(data.fans, f => face(f.id, f.name, f.avatar_url, "Top fan", num(f.n) + " interactions"), "No activity yet")],
+    subscribers: () => {
+      const x = data.subscribers || {}
+      return [grid(stat("Earned", naira(x.earned), x.earned || 0, x.earned_prev || 0), stat("Active subscribers", num(x.active)), stat("Lifetime earnings", naira(x.earned_all)), stat("All-time subscribers", num(x.total))),
+        note("Earnings are paid into your wallet after Discovr's fee. Fees so far: " + naira(x.fees_all) + "."),
+        head("Recent subscribers"),
+        ...list(x.recent, r => face(r.id, r.name, r.avatar_url, naira(r.price) + " \u00b7 started " + day(r.started_at), r.active ? "Active" : "Ended"), "No subscribers yet")]
+    }
+  }
+
+  const bar = el("div", { className: "tabs" })
+  const draw = () => {
+    const names = data.verified ? ["Overview", "Earnings", "Content", "Audience", "Subscribers"] : ["Overview", "Content", "Audience"]
+    bar.replaceChildren(...names.map(n => el("button", { textContent: n, className: n.toLowerCase() === tab ? "on" : "", onclick: () => select(n.toLowerCase()) })))
+    body.replaceChildren(...views[tab]())
+  }
+  const select = name => {
+    tab = name
+    draw()
+    window.scrollTo(0, 0)
+  }
+  const load = async value => {
+    days = value
+    const mine = ++turn
+    for (const b of pills.children) b.classList.toggle("on", Number(b.value) === days)
+    body.replaceChildren(el("p", { className: "pad", textContent: "Loading..." }))
+    try {
+      const [d, e, r] = await Promise.all([
+        run(db.rpc("get_creator_dashboard", { p_days: days })),
+        earn || run(db.rpc("get_my_content_earnings")).catch(() => null),
+        program || run(db.rpc("get_referral_program")).catch(() => null)
+      ])
+      if (mine !== turn) return
+      data = d
+      earn = e
+      program = r
+      draw()
+    } catch (err) {
+      if (mine === turn) body.replaceChildren(el("button", { className: "text-button", textContent: "Couldn't load your dashboard. Tap to retry", onclick: () => load(days) }))
+    }
+  }
+  for (const [value, label] of [[7, "7 days"], [28, "28 days"], [90, "90 days"], [365, "1 year"]]) pills.append(el("button", { value, textContent: label, onclick: () => load(value) }))
+  load(28)
+  return [pageHead("Creator dashboard"), pills, bar, body]
+}
+
+async function schools() {
+  const [list, hub] = await Promise.all([run(db.rpc("my_schools_overview")), run(db.rpc("my_school_hub")).catch(() => ({}))])
+  const invites = (hub?.invites || []).map(i => {
+    const answer = accept => el("button", { textContent: accept ? "Accept" : "Decline", onclick: async e => {
+      e.target.disabled = true
+      try {
+        await run(db.rpc("respond_school_invite", { p_member: i.member_id, p_accept: accept }))
+        render()
+      } catch (err) {
+        alert(err.message)
+        e.target.disabled = false
+      }
+    } })
+    return el("div", { className: "box" }, el("h3", { textContent: i.school_name || "School invitation" }), el("p", { textContent: i.role_label || "" }), answer(true), answer(false))
+  })
+  const rows = (list || []).map(x => el("a", { className: "grow", href: "#group/" + x.group_id },
+    groupPic(null, x.name, 54),
+    el("div", { className: "gmain" },
+      el("div", { className: "gline" }, el("b", { textContent: x.name }), el("small", { textContent: listTime(x.last_at) })),
+      el("small", { className: "soft", textContent: x.role_label || "" }),
+      el("div", { className: "gline" }, el("span", { className: "gprev", textContent: x.last_file_type === "school_fee" ? "Fee: " + x.last_content : x.last_content || (x.last_file_type ? "Attachment" : "No messages yet") }), x.unread > 0 && el("em", { textContent: x.unread > 99 ? "99+" : String(x.unread) })))))
+  const fees = [...(hub?.fees || []), ...(hub?.schools || []).flatMap(x => x.fees || [])].map(f => el("div", { className: "box" },
+    el("span", { textContent: f.title || "School fee" }),
+    el("b", { textContent: "\u20a6" + Number(f.amount || 0).toLocaleString("en-US") }),
+    el("small", { className: f.paid ? "up" : "", textContent: f.paid ? "Paid" : "Not paid. Pay it in the app." })))
+  return [pageHead("Schools"), ...invites, ...(rows.length ? rows : [el("p", { className: "pad", textContent: "You are not in any school yet." })]), fees.length > 0 && el("h2", { textContent: "Fees" }), ...fees]
+}
+
+async function ads() {
+  const [list, stats, more, settings] = await Promise.all([
+    get(db.from("media_ads").select("*").eq("advertiser_id", me).order("created_at", { ascending: false }).limit(50)),
+    run(db.rpc("ads_my_stats")).catch(() => null),
+    run(db.rpc("more_apps_public")).catch(() => null),
+    get(db.from("media_ad_settings").select("*"))
+  ])
+  const body = el("div")
+  const money = n => "\u20a6" + Number(n || 0).toLocaleString("en-US")
+  const labels = { active: "Running", paused: "Paused", approved: "Approved", rejected: "Declined", finished: "Finished" }
+  const button = (textContent, onclick, className = "") => el("button", { type: "button", textContent, onclick, className })
+  const note = textContent => el("p", { className: "meta", textContent })
+
+  const action = (ad, label, question, name) => button(label, async e => {
+    if (question && !confirm(question)) return
+    e.target.disabled = true
+    try {
+      await run(db.rpc(name, { p_ad: ad.id }))
+      render()
+    } catch (err) {
+      alert(err.message)
+      e.target.disabled = false
+    }
+  })
+
+  const mine = () => {
+    if (!list.length) return [el("p", { className: "pad", textContent: "You have no ads yet. Tap New ad to send your first one." })]
+    const seen = !!stats?.enabled
+    const heads = ["Ad", "Status", "Action", "Shown", "Plays left", ...(seen ? ["Views", "Clicks"] : [])]
+    let shown = 0
+    let views = 0
+    let clicks = 0
+    const rows = list.map(ad => {
+      const live = ["active", "paused", "finished"].includes(ad.status)
+      const st = stats?.ads?.[ad.id] || {}
+      if (live) {
+        shown += ad.impressions || 0
+        views += st.views || 0
+        clicks += st.clicks || 0
+      }
+      const act = ad.status === "approved" ? action(ad, "Pay " + money(ad.price), "Pay " + money(ad.price) + " from your wallet for this ad?", "ads_pay")
+        : ad.status === "active" || ad.status === "paused" ? action(ad, ad.status === "active" ? "Pause" : "Resume", null, "ads_toggle_pause") : ""
+      const value = v => el("td", { textContent: live ? v || 0 : "\u2014" })
+      return el("tr", {},
+        el("td", {}, el("b", { textContent: ad.title || "Untitled ad" }), el("small", { textContent: ad.kind === "video" ? "Video ad" : "Audio ad" })),
+        el("td", {}, el("span", { className: "chip" + (ad.status === "active" ? " green" : ad.status === "rejected" ? " red" : ""), textContent: labels[ad.status] || "In review" }), ad.status === "rejected" && el("small", { textContent: ad.rejection_reason || "" })),
+        el("td", {}, act),
+        value(ad.impressions), value(ad.plays_left), ...(seen ? [value(st.views), value(st.clicks)] : []))
+    })
+    const totals = ["Total", "", "", shown, "", ...(seen ? [views, clicks] : [])]
+    return [el("div", { className: "table" }, el("table", {},
+      el("thead", {}, el("tr", {}, ...heads.map(t => el("th", { textContent: t })))),
+      el("tbody", {}, ...rows),
+      el("tfoot", {}, el("tr", {}, ...totals.map(t => el("td", { textContent: t })))))),
+      note("Swipe the table sideways to see every column.")]
+  }
+
+  const wizard = () => {
+    let kind = "video"
+    let step = 0
+    let busy = false
+    const box = el("div", { className: "wiz" })
+    const input = (placeholder, maxLength) => el("input", { placeholder, maxLength })
+    const title = input("Ad title", 80)
+    const about = input("Short description (optional)", 200)
+    const link = input("Website people can open (optional)", 300)
+    const cta = input("Button text, e.g. Shop now (optional)", 30)
+    const phone = input("WhatsApp number, e.g. 08012345678 (optional)", 20)
+    const file = el("input", { type: "file" })
+    const thumb = el("input", { type: "file", accept: "image/*" })
+    const allow = { likes: false, comments: false, saves: false, shares: false }
+    const names = () => kind === "video" ? ["type", "details", "links", "interact", "upload"] : ["type", "details", "links", "upload"]
+    const rule = () => settings.find(x => x.kind === kind) || {}
+
+    const length = source => new Promise((done, fail) => {
+      const probe = document.createElement(kind)
+      probe.preload = "metadata"
+      probe.onloadedmetadata = () => done(Math.ceil(probe.duration))
+      probe.onerror = () => fail(new Error("Couldn't read that file"))
+      probe.src = URL.createObjectURL(source)
+    })
+    const upload = async (source, folder) => {
+      const form = new FormData()
+      form.append("file", source)
+      form.append("upload_preset", "ad-media")
+      form.append("folder", folder)
+      const res = await fetch("https://api.cloudinary.com/v1_1/jz2saazo/auto/upload", { method: "POST", body: form })
+      const out = await res.json()
+      if (!res.ok) throw new Error(out.error?.message || "Upload failed")
+      return out.secure_url
+    }
+    const send = async e => {
+      const picked = file.files[0]
+      if (!picked) return alert("Choose your " + kind + " file")
+      busy = true
+      e.target.disabled = true
+      try {
+        const duration = await length(picked)
+        const max = rule().max_duration_seconds
+        if (max && duration > max) throw new Error("Your ad is " + duration + " seconds. The longest allowed is " + max + ".")
+        e.target.textContent = "Uploading\u2026"
+        const url = await upload(picked, "ads/" + kind)
+        const cover = kind === "video" && thumb.files[0] ? await upload(thumb.files[0], "ads/thumbs") : null
+        await run(db.rpc("ads_submit", {
+          p_kind: kind, p_title: title.value.trim(), p_media_url: url, p_link_url: link.value.trim() || null, p_duration: duration,
+          p_description: about.value.trim() || null, p_cta_label: cta.value.trim() || null, p_thumbnail_url: cover,
+          p_allow_likes: allow.likes, p_allow_comments: allow.comments, p_allow_saves: allow.saves, p_allow_shares: allow.shares,
+          p_whatsapp: phone.value.trim() || null
+        }))
+        alert("Sent for review. You will be notified.")
+        render()
+      } catch (err) {
+        alert(err.message)
+        e.target.disabled = false
+        e.target.textContent = "Send for review"
+      }
+      busy = false
+    }
+
+    const draw = () => {
+      const cur = names()[step]
+      const head = t => el("h2", { textContent: t })
+      const pages = {
+        type: () => [head("Type of ad"),
+          el("div", { className: "two" }, ...["audio", "video"].map(k => button(k === "audio" ? "Audio ad" : "Video ad", () => {
+            kind = k
+            file.value = ""
+            draw()
+          }, k === kind ? "on" : ""))),
+          note("After approval you pay " + money(rule().price) + " for " + rule().plays_included + " plays. Longest ad: " + rule().max_duration_seconds + " seconds.")],
+        details: () => [head("Details"), title, about],
+        links: () => [head("Where should people go? (optional)"), link, cta, phone, note("With a WhatsApp number, viewers can chat with you on WhatsApp. If you add no website, they see a Chat on WhatsApp button.")],
+        interact: () => [head("Let viewers interact"), note("Switch on what viewers can do on your video ad."),
+          ...Object.keys(allow).map(k => button(k[0].toUpperCase() + k.slice(1) + ": " + (allow[k] ? "On" : "Off"), () => {
+            allow[k] = !allow[k]
+            draw()
+          }, allow[k] ? "on" : "")),
+          note("Thumbnail picture (optional)"), thumb],
+        upload: () => {
+          file.accept = kind + "/*"
+          return [head("Upload your ad"), file, note("An admin reviews every ad. If it is approved you will be notified, and you pay from your wallet to start it.")]
+        }
+      }
+      const next = button(cur === "upload" ? "Send for review" : "Next", e => {
+        if (cur === "upload") return send(e)
+        if (cur === "details" && !title.value.trim()) return alert("Give your ad a title")
+        step++
+        draw()
+      }, "go")
+      const back = step > 0 && button("Back", () => {
+        if (busy) return
+        step--
+        draw()
+      })
+      box.replaceChildren(note("Step " + (step + 1) + " of " + names().length), ...pages[cur](), el("div", { className: "two" }, ...[back, next].filter(Boolean)))
+    }
+    draw()
+    return [box]
+  }
+
+  const tabs = el("div", { className: "two" })
+  const show = i => {
+    for (const [j, b] of [...tabs.children].entries()) b.className = i === j ? "on" : ""
+    body.replaceChildren(...(i ? wizard() : mine()))
+  }
+  tabs.append(button("My ads", () => show(0)), button("New ad", () => show(1)))
+  show(0)
+  const apps = more?.enabled && el("div", { className: "box more" }, el("h3", { textContent: "More by " + more.label }),
+    ...more.apps.map(x => el("a", { href: x.url || x.play_url || x.link_url || "#soon/ads", target: "_blank", rel: "noopener" }, el("img", { src: x.icon_url }), x.name)))
+  return [pageHead("Ads"), el("p", { className: "note", textContent: "Reach listeners and viewers" }), tabs, body, apps]
+}
+
+const PAGES = { school: schools, schools, ads, news, leaderboard, price, forum: groups, newgroup: newGroup, dashboard }
+
+const shade = document.getElementById("shade")
+for (const a of document.querySelectorAll("[data-i]")) a.append(icon(a.dataset.i))
+document.querySelector("header button").onclick = () => shade.hidden = false
+shade.onclick = e => {
+  if (!e.target.closest("aside") || e.target.closest("a")) shade.hidden = true
+}
+
+function frame(self) {
+  const face = () => self.avatar_url ? el("img", { src: self.avatar_url }) : icon("views")
+  const link = (pic, label, href) => el("a", { href }, pic, label)
+  nav.replaceChildren(
+    link(icon("home"), "Home", "#feed"),
+    link(icon("bell"), "Alerts", "#soon/alerts"),
+    link(icon("chat"), "Chat", "#soon/chat"),
+    link(icon("videos"), "Videos", "#soon/videos"),
+    link(face(), "Profile", "#user/" + me))
+  const items = [["people", "People"], ["forum", "Groups"], ["school", "Schools"], ["news", "News"], ["ads", "Ads"], ["dashboard", "Creator dashboard"], ["trophy", "Leaderboard"]]
+  shade.firstChild.replaceChildren(
+    link(face(), self.name, "#user/" + me),
+    ...items.map(([i, label]) => link(icon(i), label, "#soon/" + i)),
+    link(icon("settings"), "Settings", "#settings"))
+}
+
+let tab = "All"
+
+async function feed() {
+  const names = ["All", "My Posts", "Verified", "My Friends", "Following", "Followers"]
+  const bar = el("div", { className: "tabs" }, ...names.map(n => {
+    const b = el("button", { textContent: n, className: n === tab ? "on" : "" })
+    b.onclick = () => {
+      tab = n
+      render()
+    }
+    return b
+  }))
+  let query = publicPosts()
+  if (tab === "My Posts") query = query.eq("user_id", me)
+  else if (tab !== "All") {
+    let ids = [...follows]
+    if (tab === "Verified") ids = (await get(db.from("users").select("id").eq("verified", true))).map(u => u.id)
+    if (tab === "My Friends") {
+      const rows = await get(db.from("chat_requests").select("sender_id,receiver_id").eq("status", "accepted").or("sender_id.eq." + me + ",receiver_id.eq." + me))
+      ids = rows.map(r => r.sender_id === me ? r.receiver_id : r.sender_id)
+    }
+    if (tab === "Followers") {
+      const fans = (await get(db.from("creator_follows").select("follower_id").eq("creator_id", me))).map(r => r.follower_id)
+      ids = fans
+    }
+    query = query.in("user_id", ids).eq("is_anonymous", false)
+  }
+  return [bar, ...await cards(await get(query))]
+}
+
+let latest = 0
+let me = null
+let follows = new Set()
+let saves = new Set()
+let subs = new Set()
+
+function toggle(button, has, add, remove, draw) {
+  draw(has())
+  button.onclick = async () => {
+    button.disabled = true
+    const was = has()
+    const { error } = await (was ? remove() : add())
+    if (error) alert(error.message)
+    else draw(!was)
+    button.disabled = false
+  }
+  return button
+}
+
+function follow(id) {
+  const button = el("button", { className: "link" })
+  return toggle(button, () => follows.has(id),
+    () => db.from("creator_follows").insert({ creator_id: id, follower_id: me }),
+    () => db.from("creator_follows").delete().eq("creator_id", id).eq("follower_id", me),
+    on => {
+      on ? follows.add(id) : follows.delete(id)
+      button.classList.toggle("on", on)
+      button.textContent = on ? "Following" : "Follow"
+    })
+}
+
+function save(id, total) {
+  const had = saves.has(String(id))
+  const button = el("button", { className: "like save" })
+  const key = String(id)
+  return toggle(button, () => saves.has(key),
+    () => db.from("saved_items").insert({ user_id: me, item_id: id, item_type: "post" }),
+    () => db.from("saved_items").delete().eq("user_id", me).eq("item_id", id).eq("item_type", "post"),
+    on => {
+      on ? saves.add(key) : saves.delete(key)
+      button.classList.toggle("on", on)
+      button.replaceChildren(icon("save"), String(total + on - had))
+    })
+}
+
+function modal(...kids) {
+  const back = el("div", { className: "modal" }, el("div", {}, ...kids))
+  back.onclick = e => {
+    if (e.target === back) back.remove()
+  }
+  document.body.append(back)
+  return back
+}
+
+async function subscribe(id, name = "this creator") {
+  const { data, error } = await db.from("creator_subscription_settings").select("price,enabled").eq("creator_id", id).maybeSingle()
+  if (error) return alert("Couldn't load this subscription. Try again.")
+  if (!data || data.enabled === false) return alert(name + " isn't taking subscriptions right now")
+  const pin = el("input", { type: "password", inputMode: "numeric", maxLength: 4, placeholder: "Wallet PIN", autocomplete: "off" })
+  const note = el("p", { className: "warn" })
+  const pay = el("button", { textContent: "Subscribe" })
+  const cancel = el("button", { type: "button", className: "plain", textContent: "Cancel" })
+  const form = el("form", {},
+    el("h3", { textContent: "Subscribe to " + name }),
+    el("p", { className: "meta", textContent: "\u20a6" + Math.trunc(data.price) + " a month, paid from your wallet. Renews every month until you turn it off." }),
+    pin, note, pay, cancel)
+  const back = modal(form)
+  cancel.onclick = () => back.remove()
+  form.onsubmit = async e => {
+    e.preventDefault()
+    if (!/^\d{4}$/.test(pin.value)) return note.textContent = "Enter your 4-digit wallet PIN."
+    pay.disabled = true
+    const { data: result, error } = await db.rpc("subscribe_to_creator", { p_creator: id, p_pin: pin.value })
+    pay.disabled = false
+    if (!error && result?.success) {
+      back.remove()
+      return render()
+    }
+    const check = result?.pin_result
+    const left = check?.attempts_left || 0
+    const reasons = {
+      no_pin: "Set your wallet PIN in the app first, then try again.",
+      wrong_pin: "Wrong PIN. " + left + (left === 1 ? " try left." : " tries left."),
+      locked: "Too many wrong tries. Try again in 15 minutes."
+    }
+    if (result?.error === "pin") {
+      note.textContent = reasons[check?.error] || "Couldn't check your PIN. Try again."
+      pin.value = ""
+    } else note.textContent = result?.error || "Couldn't subscribe. Try again."
+  }
+  pin.focus()
+}
+
+async function manage(id, name) {
+  const { data, error } = await db.from("creator_subscriptions").select("auto_renew,expires_at,price").eq("subscriber_id", me).eq("creator_id", id).eq("status", "active").maybeSingle()
+  if (error) return alert("Couldn't load your subscription. Try again.")
+  if (!data) return alert("You don't have an active subscription to " + name)
+  const on = data.auto_renew !== false
+  const ends = new Date(data.expires_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+  const change = el("button", { textContent: on ? "Turn off auto-renew" : "Turn on auto-renew" })
+  const close = el("button", { className: "plain", textContent: "Close" })
+  const back = modal(
+    el("h3", { textContent: "Manage subscription" }),
+    el("p", { textContent: on ? "Your subscription to " + name + " renews on " + ends + " for \u20a6" + Math.trunc(data.price) + ", paid from your wallet." : "Your subscription to " + name + " ends on " + ends + " and will not renew." }),
+    change, close)
+  close.onclick = () => back.remove()
+  change.onclick = async () => {
+    change.disabled = true
+    const { data: result, error } = await db.rpc("set_subscription_auto_renew", { p_creator: id, p_on: !on })
+    back.remove()
+    if (error || !result?.success) alert("Couldn't update. Try again.")
+    else alert(on ? "Auto-renew is off" : "Auto-renew is on")
+  }
+}
+
+function lockedBox(id, name) {
+  return el("button", { className: "locked", textContent: "Subscribers only. Subscribe to see this post.", onclick: () => subscribe(id, name) })
+}
+
+function relation(user) {
+  if (!follows.has(user.id)) return follow(user.id)
+  if (!user.verified || subs.has(user.id)) return null
+  return el("button", { className: "link", textContent: "\u00b7 Subscribe", onclick: () => subscribe(user.id, user.name) })
+}
+
+function share(id, author, name) {
+  const button = el("button", { className: "like", title: "More" }, icon("more"))
+  const copy = () => prompt("Copy this link", location.origin + location.pathname + "#post/" + id)
+  button.onclick = () => {
+    if (!name || !subs.has(author)) return copy()
+    const link = el("button", { textContent: "Copy link" })
+    const sub = el("button", { textContent: "Manage subscription" })
+    const back = modal(link, sub)
+    link.onclick = () => {
+      back.remove()
+      copy()
+    }
+    sub.onclick = () => {
+      back.remove()
+      manage(author, name)
+    }
+  }
+  return button
+}
+
+function text(value) {
+  const words = value.split(/(\s+)/)
+  const box = el("div", { className: "text", textContent: value })
+  if (words.length <= 97) return box
+  const short = words.slice(0, 97).join("") + "..."
+  const button = el("button", { className: "link" })
+  let open = false
+  const draw = () => {
+    box.textContent = open ? value : short
+    button.textContent = open ? "Hide" : "See more"
+  }
+  button.onclick = () => {
+    open = !open
+    draw()
+  }
+  draw()
+  return el("div", {}, box, button)
+}
+
+function thread(post, comments, users) {
+  const byId = new Map(comments.map(c => [c.id, c]))
+  const root = c => {
+    while (c.parent_id && byId.has(c.parent_id)) c = byId.get(c.parent_id)
+    return c
+  }
+  const row = (c, sub) => {
+    const button = el("button", { className: "link", textContent: "Reply" })
+    button.onclick = () => {
+      button.replaceWith(reply(post, c))
+    }
+    const node = item(c, users, el("div", { className: "text", textContent: c.content || "" }), media(c.image_url), button)
+    if (sub) node.classList.add("sub")
+    return node
+  }
+  return comments.filter(c => root(c) === c).flatMap(top => [row(top), ...comments.filter(c => c !== top && root(c) === top).map(c => row(c, true))])
+}
+
+async function render() {
+  const turn = ++latest
+  closeGroup()
+  const { data } = await db.auth.getSession()
+  header.hidden = nav.hidden = !data.session
+  if (!data.session) return app.replaceChildren(login())
+  const [page, id] = location.hash.slice(1).split("/")
+  if (id === "people" || page === "settings" || page === "referred" || page === "group" || page === "soon" && PAGES[id]) header.hidden = true
+  for (const a of nav.children) a.classList.toggle("on", a.hash === (location.hash || "#feed"))
+  app.replaceChildren(el("p", { className: "pad", textContent: "Loading..." }))
+  try {
+    me = data.session.user.id
+    frame(await get(db.from("users").select("name,avatar_url").eq("id", me).single()))
+    header.classList.toggle("own", page === "user" && id === me)
+    for (const a of nav.children) a.classList.toggle("on", a.hash === (location.hash || "#feed"))
+    const [f, v] = await Promise.all([get(db.from("creator_follows").select("creator_id").eq("follower_id", me)), get(db.from("saved_items").select("item_id").eq("user_id", me).eq("item_type", "post"))])
+    follows = new Set(f.map(r => r.creator_id))
+    saves = new Set(v.map(r => String(r.item_id)))
+    const paid = await get(db.from("creator_subscriptions").select("creator_id").eq("subscriber_id", me).eq("status", "active").gt("expires_at", new Date().toISOString()))
+    subs = new Set(paid.map(r => r.creator_id))
+    const nodes = page === "post" ? await single(id) : page === "user" ? await profile(id) : page === "settings" ? await settings() : page === "referred" ? await referred(id) : page === "group" ? await groupChat(id) : page === "soon" && PAGES[id] ? await PAGES[id]() : page === "saved" ? await saved() : page === "soon" && id === "people" ? await directory() : page === "soon" ? soon() : await feed()
+    if (turn === latest) app.replaceChildren(...nodes.filter(Boolean))
+  } catch (e) {
+    if (turn === latest) app.replaceChildren(el("p", { className: "pad", textContent: "Could not load. " + e.message }))
+  }
+}
+
+onhashchange = () => {
+  for (const m of document.querySelectorAll(".modal")) m.remove()
+  render()
+}
+render()
+</script>
+</body>
+</html>
