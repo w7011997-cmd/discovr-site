@@ -303,7 +303,7 @@ td button{width:auto;margin:0;padding:8px 16px;background:#1F1B2E;border:1px sol
 <body>
 <header hidden><button data-i="menu"></button><b>Discovr</b><a class="round" href="#soon/search" data-i="search"></a><a class="round solid" href="#soon/post" data-i="add"></a><a class="pill mine" href="#soon/price">Price</a><a class="round mine" href="#soon/wallet" data-i="wallet"></a><a class="round mine" href="#saved" data-i="save"></a><a class="round mine" href="#settings" data-i="settings"></a></header>
 <div id="shade" hidden><aside></aside></div>
-<main id="app"></main>
+<main id="app"><p class="pad">Loading...</p></main>
 <nav hidden></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -624,11 +624,113 @@ async function profile(id) {
   ]
 }
 
+function signup() {
+  const input = (placeholder, type = "text") => el("input", { placeholder, type })
+  const select = list => el("select", { style: "width:100%;padding:14px;margin-top:12px;border:0;border-radius:14px;background:var(--input);color:var(--text);font:inherit" }, ...list.map(([value, textContent]) => el("option", { value, textContent })))
+  const kind = select([["student", "I am a student"], ["regular", "Not a student"]])
+  const first = input("First name")
+  const last = input("Surname")
+  const username = input("Username")
+  const dob = input("Date of birth", "date")
+  const level = select([["secondary", "Secondary school"], ["university", "University"], ["graduated", "Graduated"]])
+  const school = input("School (optional)")
+  const grade = input("Class or level (optional)")
+  const studies = el("div", {}, level, school, grade)
+  kind.onchange = () => studies.hidden = kind.value !== "student"
+  const email = input("Email", "email")
+  const password = input("Password", "password")
+  const referral = input("Referral code (optional)")
+  const agree = el("input", { type: "checkbox", className: "switch" })
+  const note = el("p", { className: "warn" })
+  const button = el("button", { textContent: "Create account" })
+  const form = el("form", {}, el("h1", { textContent: "Create account" }), kind, first, last, username, el("p", { className: "meta", textContent: "Date of birth" }), dob, studies, email, password, referral,
+    el("label", { className: "flip" }, el("span", {}, "I accept the ", el("a", { href: "/terms/", target: "_blank", textContent: "Terms" }), " and ", el("a", { href: "/privacy/", target: "_blank", textContent: "Privacy Policy" })), agree),
+    note, button,
+    el("button", { type: "button", className: "text-button", textContent: "I already have an account", onclick: () => app.replaceChildren(login()) }))
+
+  const finish = async (user, row) => {
+    const { error } = await db.from("users").insert({ id: user.id, ...row })
+    if (error && error.code !== "23505") throw error
+    const code = referral.value.trim().replace(/^@/, "")
+    if (code) {
+      const { data, error: failed } = await db.rpc("apply_referral_code", { p_code: code })
+      if (failed || data?.success === false) alert("Account created, but the referral code was not applied.")
+    }
+    location.hash = ""
+    render()
+  }
+
+  const confirmCode = (address, row) => {
+    const code = input("Code from your email")
+    const message = el("p", { className: "warn" })
+    const go = el("button", { textContent: "Confirm" })
+    const box = el("form", {}, el("h1", { textContent: "Check your email" }), el("p", { textContent: "Enter the code sent to " + address }), code, message, go)
+    box.onsubmit = async e => {
+      e.preventDefault()
+      go.disabled = true
+      try {
+        let user = (await db.auth.getSession()).data.session?.user
+        if (!user) {
+          const { data, error } = await db.auth.verifyOtp({ email: address, token: code.value.trim(), type: "signup" })
+          if (error) throw error
+          user = data.user
+        }
+        await finish(user, row)
+      } catch (err) {
+        message.textContent = err.message
+        go.disabled = false
+      }
+    }
+    app.replaceChildren(box)
+  }
+
+  form.onsubmit = async e => {
+    e.preventDefault()
+    const fail = text => note.textContent = text
+    const given = first.value.trim()
+    const family = last.value.trim()
+    const handle = username.value.trim().toLowerCase()
+    const address = email.value.trim()
+    if (!given || !family) return fail("Please enter your surname and first name")
+    if (!/^[a-z0-9_]{3,20}$/.test(handle)) return fail("Username must be 3 to 20 letters, numbers or underscores")
+    if (!dob.value) return fail("Please enter your date of birth")
+    const limit = new Date()
+    limit.setFullYear(limit.getFullYear() - 13)
+    if (new Date(dob.value) > limit) return fail("You must be at least 13 years old to use Discovr")
+    if (!address || password.value.length < 6) return fail("Enter your email and a password of at least 6 characters")
+    if (!agree.checked) return fail("Please accept the Terms of Use and Privacy Policy")
+    button.disabled = true
+    try {
+      if (await run(db.rpc("username_available", { u: handle })) === false) throw new Error("That username is taken")
+      const student = kind.value === "student"
+      const base = {
+        name: given + " " + family,
+        username: handle,
+        account_type: kind.value,
+        country: "nigeria",
+        preferred_currency: "NGN",
+        date_of_birth: dob.value,
+        ...(student && { school: school.value.trim() || "Not set", class: grade.value.trim() || "Not set", school_type: level.value })
+      }
+      const row = { ...base, email: address, initials: (given[0] + family[0]).toUpperCase(), ...(student && { department: "Not set" }) }
+      const { data, error } = await db.auth.signUp({ email: address, password: password.value, options: { data: base } })
+      if (error) throw error
+      if (data.session) await finish(data.user, row)
+      else if (data.user?.identities?.length === 0) throw new Error("That email already has an account")
+      else confirmCode(address, row)
+    } catch (err) {
+      fail(err.message)
+      button.disabled = false
+    }
+  }
+  return form
+}
+
 function login() {
   const email = el("input", { type: "email", placeholder: "Email", required: true })
   const password = el("input", { type: "password", placeholder: "Password", required: true })
   const note = el("p")
-  const form = el("form", {}, el("h1", { textContent: "Discovr" }), email, password, el("button", { textContent: "Log in" }), note)
+  const form = el("form", {}, el("h1", { textContent: "Discovr" }), email, password, el("button", { textContent: "Log in" }), note, el("button", { type: "button", className: "text-button", textContent: "Create account", onclick: () => app.replaceChildren(signup()) }))
   form.onsubmit = async e => {
     e.preventDefault()
     note.textContent = "Logging in..."
