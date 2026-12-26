@@ -753,6 +753,34 @@ function signup() {
   return form
 }
 
+function deleteAccount() {
+  const password = el("input", { type: "password", placeholder: "Your password", autocomplete: "current-password" })
+  const note = el("p", { className: "warn" })
+  const yes = el("button", { textContent: "Delete my account permanently" })
+  const panel = el("div", { hidden: true },
+    el("p", { textContent: "This removes your name, email and profile details and locks the account. It cannot be undone." }),
+    password, note, yes)
+  const open = el("button", { type: "button", className: "text-button danger", textContent: "Delete account" })
+  open.onclick = () => panel.hidden = !panel.hidden
+  yes.type = "button"
+  yes.onclick = async () => {
+    if (!password.value) return note.textContent = "Enter your password"
+    if (!confirm("Delete your account? This cannot be undone.")) return
+    yes.disabled = true
+    const { data, error } = await db.rpc("delete_my_account", { p_password: password.value })
+    if (error || !data?.success) {
+      note.textContent = error?.message || data?.error || "Could not delete the account"
+      yes.disabled = false
+      return
+    }
+    await db.auth.signOut({ scope: "local" })
+    alert("Your account has been deleted.")
+    location.hash = ""
+    render()
+  }
+  return el("div", {}, open, panel)
+}
+
 function login() {
   const email = el("input", { type: "email", placeholder: "Email", required: true })
   const password = el("input", { type: "password", placeholder: "Password", required: true })
@@ -1453,7 +1481,7 @@ async function settings() {
       flip("Show my online status", "show_online_status", row.show_online_status !== false)),
     card("Support", "feedback help contact", feedback, sendButton),
     card("Feedback suggestions", "ideas support", el("div", { className: "ideas" }, ...ideas)),
-    card("Session & account", "change password delete account logout log out sign out", start, passNote, steps, el("a", { className: "text-button danger", href: "/delete-account/", textContent: "Delete account" }), out)
+    card("Session & account", "change password delete account logout log out sign out", start, passNote, steps, deleteAccount(), out)
   ]
   const none = el("p", { className: "pad", textContent: "No settings found", hidden: true })
   const search = el("input", { type: "search", placeholder: "Search settings..." })
