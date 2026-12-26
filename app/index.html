@@ -312,6 +312,15 @@ button.opt{display:flex;align-items:center;gap:16px;margin:0;padding:14px 0;bord
 .opt i{width:48px;height:48px;border-radius:12px;background:var(--accent);display:grid;place-items:center;font-style:normal;font-size:22px}
 .opt span{flex:1}
 .opt em{font-style:normal;font-size:24px}
+.verify{margin-top:18px;padding:22px 18px;border-radius:24px;background:linear-gradient(160deg,#3A1D8A,#1F1247);color:#fff}
+.verify h2{display:flex;align-items:center;gap:12px;margin:0;font-size:24px}
+.verify h2 svg{width:34px;height:34px;color:#1D9BF0}
+.verify p{margin:4px 0 14px;color:#C7B2FF}
+.verify .perk{display:flex;gap:14px;margin-bottom:12px}
+.verify .perk>svg{width:22px;height:22px;color:#34D399;flex:none}
+.verify .perk span{display:block;color:#B9A6E8;font-size:14px}
+.verify button{background:#fff;color:#1F1247;border-radius:30px}
+.verify small{display:block;margin-top:10px;text-align:center;color:#B9A6E8}
 </style>
 </head>
 <body>
@@ -327,6 +336,7 @@ const nav = document.querySelector("nav")
 const header = document.querySelector("header")
 const POST = "id,user_id,content,created_at,image_url,media_url,media_type,comment_count,view_count,save_count,is_anonymous,visibility"
 const PATHS = {
+  person: "M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z",
   home: "M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z",
   bell: "M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.1-1.6-5.6-4.500-6.300V4a1.500 1.500 0 0 0-3 0v.7C7.600 5.400 6 7.900 6 11v5l-2 2v1h16v-1z",
   heartOn: "M12 21.350l-1.450-1.320C5.400 15.360 2 12.280 2 8.500 2 5.420 4.420 3 7.500 3c1.740 0 3.410.810 4.500 2.090C13.090 3.810 14.760 3 16.500 3 19.580 3 22 5.420 22 8.500c0 3.780-3.400 6.860-8.550 11.540z",
@@ -626,6 +636,7 @@ async function profile(id) {
             !own && !system && u.verified && follows.has(id) && !subs.has(id) && el("button", { className: "link", textContent: "Subscribe", onclick: () => subscribe(id, u.name) })),
           u.username && el("div", { className: "handle", textContent: "@" + u.username }),
           own && el("div", { className: "mail", textContent: session.data.session.user.email }))),
+      own && !u.verified && verifyBanner(),
       referral,
       system && el("div", { className: "meta", textContent: "Official Discovr Community Account" }),
       pills && el("div", { className: "meta", textContent: pills }),
@@ -874,6 +885,35 @@ function compose() {
     el("button", { type: "button", className: "nnine", textContent: "Write or improve with Nnine", onclick: soonly("Nnine") }),
     add, picker,
     option("\uD83D\uDE42", "Sticker", "Add a sticker", soonly("Stickers")))]
+}
+
+function verifyBanner() {
+  const perks = [["More reach", "Your posts are shown to more people"], ["Subscriptions", "Let people subscribe to see your locked content"], ["Longer posts", "Say more without hitting the limit"], ["Content monetization", "Earn from your videos and posts"], ["Longer chats with AI", "Talk to AI for longer"]]
+  let price = null
+  const label = () => price ? "Get verified \u00b7 \u20A6" + Number(price).toLocaleString() + "/month" : "Get verified"
+  const button = el("button", { textContent: label() })
+  const note = el("p", { className: "warn" })
+  db.from("platform_settings").select("value").eq("key", "verification_price").maybeSingle().then(({ data }) => {
+    price = data?.value
+    button.textContent = label()
+  })
+  button.onclick = async () => {
+    const cost = price ? "\u20A6" + Number(price).toLocaleString() : "The monthly price"
+    if (!confirm(cost + " will be taken from your Discovr wallet. Get verified for 30 days?")) return
+    button.disabled = true
+    const { data, error } = await db.rpc("purchase_verification")
+    if (error || !data?.success) {
+      note.textContent = error?.message || data?.error || "Could not get verified"
+      button.disabled = false
+    } else render()
+  }
+  return el("div", { className: "verify" },
+    el("h2", {}, icon("verified"), "Get verified"),
+    el("p", { textContent: "Stand out and reach more people" }),
+    ...perks.map(([title, sub]) => el("div", { className: "perk" }, icon("verified"), el("div", {}, el("b", { textContent: title }), el("span", { textContent: sub })))),
+    el("p", { textContent: "...and more" }),
+    note, button,
+    el("small", { textContent: "Taken from your Discovr wallet. Lasts 30 days, and you choose each month whether to renew." }))
 }
 
 function login() {
@@ -2082,7 +2122,7 @@ shade.onclick = e => {
 }
 
 function frame(self) {
-  const face = () => self.avatar_url ? el("img", { src: self.avatar_url }) : icon("views")
+  const face = () => self.avatar_url ? el("img", { src: self.avatar_url }) : icon("person")
   const link = (pic, label, href) => el("a", { href }, pic, label)
   nav.replaceChildren(
     link(icon("home"), "Home", "#feed"),
