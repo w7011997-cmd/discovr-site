@@ -2471,7 +2471,7 @@ async function inbox() {
   await draw()
   chatTimer = setInterval(() => list.isConnected && !document.hidden && draw().catch(() => {}), 8000)
   return [
-    el("div", { className: "chead" }, el("b", { textContent: "Chats" }), el("a", { className: "txt", href: "#soon/groups", textContent: "Groups" }), el("a", { className: "txt", href: "#soon/people", textContent: "New" })),
+    el("div", { className: "chead" }, el("b", { textContent: "Chats" }), el("a", { className: "txt", href: "#soon/forum", textContent: "Groups" }), el("a", { className: "txt", href: "#soon/people", textContent: "New" })),
     el("div", { className: "pad2" }, search),
     list
   ]
