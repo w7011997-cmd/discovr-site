@@ -299,6 +299,19 @@ td button{width:auto;margin:0;padding:8px 16px;background:#1F1B2E;border:1px sol
 .more a{text-align:center;color:var(--light)}
 .more img{display:block;width:64px;height:64px;border-radius:16px;margin-bottom:6px}
 textarea{width:100%;min-height:160px;padding:14px;border:0;border-radius:14px;background:var(--input);color:var(--text);font:inherit;resize:vertical}
+.compose{padding:0 16px 20px}
+.chead{display:flex;align-items:center;gap:20px;padding:14px 0}
+.chead a{font-size:26px;color:var(--light)}
+.chead b{flex:1;font-size:19px}
+.chead button{width:auto;margin:0;padding:12px 26px}
+.chead button:disabled{opacity:.4}
+.compose .tabs button{flex:1}
+textarea.write{background:none;min-height:180px;font-size:19px;padding:20px 4px;outline:none;resize:none}
+button.nnine{background:var(--input);border:1px solid var(--line);color:var(--accent);font-weight:400}
+button.opt{display:flex;align-items:center;gap:16px;margin:0;padding:14px 0;border-radius:0;background:none;color:var(--text);text-align:left;font-weight:400;border-top:1px solid var(--line)}
+.opt i{width:48px;height:48px;border-radius:12px;background:var(--accent);display:grid;place-items:center;font-style:normal;font-size:22px}
+.opt span{flex:1}
+.opt em{font-style:normal;font-size:24px}
 </style>
 </head>
 <body>
@@ -783,11 +796,32 @@ function deleteAccount() {
 }
 
 function compose() {
-  const content = el("textarea", { placeholder: "What\'s on your mind?", maxLength: 5000 })
-  const picker = el("input", { type: "file", accept: "image/*,video/*", multiple: true })
+  const content = el("textarea", { className: "write", placeholder: "What\'s on your mind?", maxLength: 5000 })
+  const picker = el("input", { type: "file", accept: "image/*,video/*", multiple: true, hidden: true })
   const note = el("p", { className: "warn" })
-  const button = el("button", { textContent: "Post" })
-  const form = el("form", {}, el("h1", { textContent: "New post" }), content, picker, note, button)
+  const post = el("button", { textContent: "Post", disabled: true })
+  const toggle = (title, sub) => {
+    const input = el("input", { type: "checkbox", className: "switch" })
+    return { input, row: el("label", { className: "flip" }, el("span", {}, el("b", { textContent: title }), el("div", { className: "meta", textContent: sub })), input) }
+  }
+  const anon = toggle("Post anonymously", "Your name and photo won\'t be shown")
+  const subs = toggle("\uD83D\uDD12 Subscribers only", "Only your subscribers can see this post")
+  subs.row.hidden = true
+  run(db.from("users").select("verified").eq("id", me).single()).then(u => subs.row.hidden = !u.verified).catch(() => {})
+  anon.input.onchange = () => { if (anon.input.checked) subs.input.checked = false }
+  subs.input.onchange = () => { if (subs.input.checked) anon.input.checked = false }
+  const ready = () => post.disabled = !content.value.trim() && !picker.files.length
+  content.oninput = ready
+
+  const option = (mark, title, sub, click) => el("button", { type: "button", className: "opt", onclick: click },
+    el("i", { textContent: mark }), el("span", {}, el("b", { textContent: title }), el("div", { className: "meta", textContent: sub })), el("em", { textContent: "\u203A" }))
+  const add = option("\uD83D\uDDBC", "Add to your post", "Photos and videos", () => picker.click())
+  picker.onchange = () => {
+    add.querySelector(".meta").textContent = picker.files.length ? picker.files.length + " selected" : "Photos and videos"
+    ready()
+  }
+  const soonly = what => () => note.textContent = what + " is coming to the web soon."
+
   const upload = async file => {
     const body = new FormData()
     body.append("file", file)
@@ -798,38 +832,48 @@ function compose() {
     if (!res.ok) throw new Error(out.error?.message || "Upload failed")
     return out.secure_url
   }
-  form.onsubmit = async e => {
-    e.preventDefault()
-    const text = content.value.trim()
+
+  post.onclick = async () => {
     const files = [...picker.files]
-    if (!text && !files.length) return note.textContent = "Write something or add a photo or video"
     if (files.length > 4) return note.textContent = "Choose up to 4 files"
-    button.disabled = true
+    post.disabled = true
     try {
       const media = []
       for (const [i, file] of files.entries()) {
-        button.textContent = "Uploading " + (i + 1) + " of " + files.length + "..."
+        post.textContent = (i + 1) + "/" + files.length
         media.push({ media_url: await upload(file), media_type: file.type.startsWith("video") ? "video" : "image", position: i })
       }
       const first = media[0]
-      const post = await run(db.from("posts").insert({
-        user_id: me, content: text, visibility: "public",
+      const made = await run(db.from("posts").insert({
+        user_id: me, content: content.value.trim(),
+        visibility: subs.input.checked ? "subscribers" : "public",
+        is_anonymous: anon.input.checked,
         media_url: first?.media_url ?? null,
         media_type: first?.media_type ?? "image",
         image_url: first?.media_type === "image" ? first.media_url : null
       }).select("id").single())
       if (media.length) {
-        const { error } = await db.from("post_media").insert(media.map(m => ({ ...m, post_id: post.id })))
+        const { error } = await db.from("post_media").insert(media.map(m => ({ ...m, post_id: made.id })))
         if (error) alert("Posted, but only the first file was attached: " + error.message)
       }
       location.hash = "#feed"
     } catch (err) {
       note.textContent = err.message
-      button.textContent = "Post"
-      button.disabled = false
+      post.textContent = "Post"
+      post.disabled = false
     }
   }
-  return [form]
+
+  const normal = el("button", { type: "button", className: "on", textContent: "Normal" })
+  const table = el("button", { type: "button", textContent: "Timetable", onclick: soonly("Timetable") })
+  return [el("div", { className: "compose" },
+    el("div", { className: "chead" }, el("a", { href: "#feed", textContent: "\u2190" }), el("b", { textContent: "Create Post" }), post),
+    el("div", { className: "tabs" }, normal, table),
+    el("div", { className: "flip" }, el("span", { textContent: "\uD83C\uDF10  Everyone" })),
+    anon.row, subs.row, content, note,
+    el("button", { type: "button", className: "nnine", textContent: "Write or improve with Nnine", onclick: soonly("Nnine") }),
+    add, picker,
+    option("\uD83D\uDE42", "Sticker", "Add a sticker", soonly("Stickers")))]
 }
 
 function login() {
@@ -2272,6 +2316,7 @@ async function render() {
   header.hidden = nav.hidden = !data.session
   if (!data.session) return app.replaceChildren(login())
   const [page, id] = location.hash.slice(1).split("/")
+  if (page === "new") header.hidden = nav.hidden = true
   if (id === "people" || page === "settings" || page === "referred" || page === "group" || page === "soon" && PAGES[id]) header.hidden = true
   for (const a of nav.children) a.classList.toggle("on", a.hash === (location.hash || "#feed"))
   app.replaceChildren(el("p", { className: "pad", textContent: "Loading..." }))
