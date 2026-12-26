@@ -643,10 +643,29 @@ function signup() {
   const agree = el("input", { type: "checkbox", className: "switch" })
   const note = el("p", { className: "warn" })
   const button = el("button", { textContent: "Create account" })
-  const form = el("form", {}, el("h1", { textContent: "Create account" }), kind, first, last, username, el("p", { className: "meta", textContent: "Date of birth" }), dob, studies, email, password, referral,
-    el("label", { className: "flip" }, el("span", {}, "I accept the ", el("a", { href: "/terms/", target: "_blank", textContent: "Terms" }), " and ", el("a", { href: "/privacy/", target: "_blank", textContent: "Privacy Policy" })), agree),
-    note, button,
+  const pages = [
+    el("div", {}, kind, first, last, username),
+    el("div", {}, el("p", { className: "meta", textContent: "Date of birth" }), dob, studies),
+    el("div", {}, email, password, referral,
+      el("label", { className: "flip" }, el("span", {}, "I accept the ", el("a", { href: "/terms/", target: "_blank", textContent: "Terms" }), " and ", el("a", { href: "/privacy/", target: "_blank", textContent: "Privacy Policy" })), agree))
+  ]
+  let step = 0
+  const count = el("p", { className: "meta" })
+  const back = el("button", { type: "button", className: "text-button", textContent: "Back" })
+  const form = el("form", {}, el("h1", { textContent: "Create account" }), count, ...pages, note, button, back,
     el("button", { type: "button", className: "text-button", textContent: "I already have an account", onclick: () => app.replaceChildren(login()) }))
+  const show = () => {
+    pages.forEach((page, i) => page.hidden = i !== step)
+    count.textContent = "Step " + (step + 1) + " of 3"
+    button.textContent = step < 2 ? "Next" : "Create account"
+    back.hidden = step === 0
+    note.textContent = ""
+  }
+  back.onclick = () => {
+    step--
+    show()
+  }
+  show()
 
   const finish = async (user, row) => {
     const { error } = await db.from("users").insert({ id: user.id, ...row })
@@ -693,10 +712,18 @@ function signup() {
     const address = email.value.trim()
     if (!given || !family) return fail("Please enter your surname and first name")
     if (!/^[a-z0-9_]{3,20}$/.test(handle)) return fail("Username must be 3 to 20 letters, numbers or underscores")
+    if (step === 0) {
+      step = 1
+      return show()
+    }
     if (!dob.value) return fail("Please enter your date of birth")
     const limit = new Date()
     limit.setFullYear(limit.getFullYear() - 13)
     if (new Date(dob.value) > limit) return fail("You must be at least 13 years old to use Discovr")
+    if (step === 1) {
+      step = 2
+      return show()
+    }
     if (!address || password.value.length < 6) return fail("Enter your email and a password of at least 6 characters")
     if (!agree.checked) return fail("Please accept the Terms of Use and Privacy Policy")
     button.disabled = true
