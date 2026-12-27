@@ -366,6 +366,22 @@ button.dots{width:auto;margin:0;padding:4px;background:none;color:var(--sub)}
 .csheet .emojis{display:flex;gap:6px}
 .csheet .emojis button{font-size:24px;padding:8px 0}
 .csheet button{background:var(--input);color:var(--text)}
+.reels{height:calc(100dvh - 66px);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.reel{position:relative;height:100%;scroll-snap-align:start;display:grid;place-items:center;overflow:hidden}
+.reel video{width:100%;height:100%;object-fit:contain}
+.side2{position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;gap:16px}
+.side2 button{width:52px;margin:0;padding:6px 0;border-radius:30px;background:rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;font-size:12px}
+.side2 button.on{color:#FF5C8A}
+.cap{position:absolute;left:12px;right:74px;bottom:16px;text-shadow:0 1px 4px #000;pointer-events:none}
+.cap a{pointer-events:auto;font-weight:700}
+.cap p{margin:4px 0 0;max-height:80px;overflow:hidden}
+body.watching main{padding-bottom:0}
+@media (min-width:900px){.reels{height:100dvh}}
+.alert{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.alert.new{background:#14082B}
+.alert small{display:block;color:var(--sub)}
+nav a{position:relative}
+nav sup{position:absolute;top:4px;left:calc(50% + 6px);background:#FF3B5C;color:#fff;border-radius:10px;padding:0 6px;font-size:11px;line-height:17px}
 </style>
 </head>
 <body>
@@ -2174,7 +2190,169 @@ async function ads() {
   return [pageHead("Ads"), el("p", { className: "note", textContent: "Reach listeners and viewers" }), tabs, body, apps]
 }
 
-const PAGES = { school: schools, schools, ads, news, leaderboard, price, forum: groups, newgroup: newGroup, dashboard }
+async function reels(first) {
+  const COLS = "id,user_id,video_url,thumbnail_url,caption,created_at,like_count,comment_count,view_count,subscribers_only"
+  let rows = await get(db.from("videos").select(COLS).order("created_at", { ascending: false }).limit(30))
+  if (first) {
+    const picked = await get(db.from("videos").select(COLS).eq("id", first))
+    rows = [...picked, ...rows.filter(v => String(v.id) !== first)]
+  }
+  if (!rows.length) return [el("p", { className: "pad", textContent: "No videos yet" })]
+  const ids = rows.map(v => v.id)
+  const open = v => !v.subscribers_only || v.user_id === me || subs.has(v.user_id)
+  const secret = rows.filter(v => v.subscribers_only && open(v)).map(v => v.id)
+  const [users, liked, kept, full] = await Promise.all([
+    people(rows),
+    get(db.from("video_likes").select("video_id").eq("user_id", me).in("video_id", ids)),
+    get(db.from("saved_items").select("item_id").eq("user_id", me).eq("item_type", "video")),
+    secret.length ? get(db.from("video_subscriber_content").select("video_id,video_url,thumbnail_url,caption").in("video_id", secret)) : []
+  ])
+  const likes = new Set(liked.map(r => String(r.video_id)))
+  const saved = new Set(kept.map(r => String(r.item_id)))
+  const counted = new Set()
+  let muted = false
+
+  const comments = async (v, label) => {
+    const list = el("div")
+    const input = el("input", { placeholder: "Write a comment", maxLength: 1000 })
+    const send = el("button", { textContent: "Send" })
+    const form = el("form", {}, input, send)
+    const load = async () => {
+      const items = await get(db.from("video_comments").select("id,user_id,content,image_url,created_at").eq("video_id", v.id).order("created_at"))
+      const who = await people(items)
+      label.textContent = items.length
+      list.replaceChildren(...(items.length ? items.map(c => el("div", { className: "gmember" }, groupPic(who[c.user_id]?.avatar_url, who[c.user_id]?.name, 36),
+        el("span", {}, el("b", { textContent: who[c.user_id]?.name || "User" }), el("div", { textContent: c.content || "" }), c.image_url && el("img", { className: "gsticker", src: c.image_url })))) : [el("p", { className: "meta", textContent: "No comments yet" })]))
+    }
+    form.onsubmit = async e => {
+      e.preventDefault()
+      const content = input.value.trim()
+      if (!content) return
+      send.disabled = true
+      await attempt(async () => {
+        await run(db.from("video_comments").insert({ video_id: v.id, user_id: me, content }))
+        input.value = ""
+      }, load)
+      send.disabled = false
+    }
+    sheet(el("h3", { textContent: "Comments" }), list, form)
+    await attempt(load)
+  }
+
+  const reel = v => {
+    const extra = full.find(f => f.video_id === v.id)
+    if (extra) Object.assign(v, { video_url: extra.video_url, thumbnail_url: extra.thumbnail_url || v.thumbnail_url, caption: extra.caption || v.caption })
+    const user = users[v.user_id]
+    const key = String(v.id)
+    const video = open(v) && v.video_url ? el("video", { src: v.video_url, poster: v.thumbnail_url || "", loop: true, playsInline: true, preload: "metadata" }) : null
+    if (video) {
+      video.onclick = () => {
+        if (video.paused) return video.play()
+        video.pause()
+      }
+      video.ontimeupdate = () => {
+        if (video.currentTime < 3 || counted.has(key)) return
+        counted.add(key)
+        db.rpc("increment_video_views", { vid: v.id }).then(() => {})
+      }
+    }
+    const act = (mark, count, click) => {
+      const label = el("span", { textContent: count })
+      const button = el("button", { onclick: () => click(button, label) }, mark, label)
+      return button
+    }
+    const like = act(icon("heartOn"), v.like_count || 0, async (button, label) => {
+      const on = likes.has(key)
+      button.disabled = true
+      const { error } = on ? await db.from("video_likes").delete().eq("video_id", v.id).eq("user_id", me) : await db.from("video_likes").insert({ video_id: v.id, user_id: me })
+      button.disabled = false
+      if (error) return alert(error.message)
+      on ? likes.delete(key) : likes.add(key)
+      button.classList.toggle("on", !on)
+      label.textContent = Number(label.textContent) + (on ? -1 : 1)
+    })
+    like.classList.toggle("on", likes.has(key))
+    const keep = act(icon("save"), saved.has(key) ? "Saved" : "Save", async (button, label) => {
+      const on = saved.has(key)
+      const { error } = on ? await db.from("saved_items").delete().eq("user_id", me).eq("item_id", v.id).eq("item_type", "video") : await db.from("saved_items").insert({ user_id: me, item_id: v.id, item_type: "video" })
+      if (error) return alert(error.message)
+      on ? saved.delete(key) : saved.add(key)
+      label.textContent = on ? "Save" : "Saved"
+    })
+    const chat = act(icon("comment"), v.comment_count || 0, (button, label) => comments(v, label))
+    const share = act(icon("more"), "Share", async () => {
+      const link = location.origin + location.pathname + "#video/" + v.id
+      db.rpc("register_video_share", { p_video_id: v.id }).then(() => {})
+      if (navigator.share) return navigator.share({ url: link }).catch(() => {})
+      prompt("Copy this link", link)
+    })
+    return el("section", { className: "reel" },
+      video || el("div", { className: "pad" }, lockedBox(v.user_id, user?.name)),
+      el("div", { className: "side2" }, like, open(v) && chat, keep, share),
+      el("div", { className: "cap" }, el("a", { href: "#user/" + v.user_id, textContent: user?.name || "User" }), v.caption && el("p", { textContent: v.caption })))
+  }
+
+  const feed = el("div", { className: "reels" }, ...rows.map(reel))
+  const watcher = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const video = entry.target.querySelector("video")
+      if (!video) continue
+      if (!entry.isIntersecting) {
+        video.pause()
+        continue
+      }
+      video.muted = muted
+      video.play().catch(() => {
+        video.muted = true
+        video.play().catch(() => {})
+      })
+    }
+  }, { threshold: 0.6 })
+  for (const section of feed.children) watcher.observe(section)
+  feed.addEventListener("click", e => {
+    if (e.target.tagName === "VIDEO") e.target.muted = muted = false
+  })
+  document.body.classList.add("watching")
+  return [feed]
+}
+
+async function alerts() {
+  const items = await get(db.from("notifications").select("id,type,title,preview,ref_user_id,ref_post_id,ref_video_id,ref_group_id,ref_message_id,read,created_at").eq("user_id", me).order("created_at", { ascending: false }).limit(80))
+  const ids = [...new Set(items.map(n => n.ref_user_id).filter(Boolean))]
+  const users = ids.length ? await get(db.from("users").select("id,name,avatar_url").in("id", ids)) : []
+  const target = n => n.ref_video_id ? "#video/" + n.ref_video_id
+    : n.ref_post_id ? "#post/" + n.ref_post_id
+    : n.ref_group_id ? "#group/" + n.ref_group_id
+    : n.ref_message_id && n.ref_user_id ? "#chat/" + n.ref_user_id
+    : n.type.startsWith("school") ? "#soon/school"
+    : n.type.startsWith("ad_") ? "#soon/ads"
+    : n.ref_user_id ? "#user/" + n.ref_user_id : "#soon/alerts"
+  const rows = items.map(n => {
+    const user = users.find(u => u.id === n.ref_user_id)
+    const row = el("a", { className: "alert" + (n.read ? "" : " new"), href: target(n) },
+      groupPic(user?.avatar_url, user?.name || "Discovr", 44),
+      el("div", { className: "body" }, el("b", { textContent: n.title || "Discovr" }), el("small", { textContent: n.preview || "" }), el("small", { textContent: ago(n.created_at) })))
+    row.onclick = () => {
+      db.from("notifications").update({ read: true }).eq("id", n.id).then(() => {})
+      row.classList.remove("new")
+    }
+    return row
+  })
+  const all = el("button", { className: "text-button", textContent: "Mark all as read", onclick: async () => {
+    await attempt(() => run(db.rpc("mark_all_notifications_read")), render)
+  } })
+  return [pageHead("Alerts"), items.some(n => !n.read) && all, ...(rows.length ? rows : [el("p", { className: "pad", textContent: "No alerts yet" })])]
+}
+
+async function badge() {
+  const { count } = await db.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", me).eq("read", false)
+  const link = nav.querySelector('a[href="#soon/alerts"]')
+  if (!link) return
+  link.querySelector("sup")?.remove()
+  if (count) link.append(el("sup", { textContent: count > 99 ? "99+" : count }))
+}
+
+const PAGES = { videos: () => reels(), alerts, school: schools, schools, ads, news, leaderboard, price, forum: groups, newgroup: newGroup, dashboard }
 
 const shade = document.getElementById("shade")
 for (const a of document.querySelectorAll("[data-i]")) a.append(icon(a.dataset.i))
@@ -2719,6 +2897,7 @@ async function render() {
   const turn = ++latest
   closeGroup()
   closeChat()
+  document.body.classList.remove("watching")
   const { data } = await db.auth.getSession()
   header.hidden = nav.hidden = !data.session
   if (!data.session) return app.replaceChildren(login())
@@ -2728,20 +2907,21 @@ async function render() {
     header.hidden = true
     nav.hidden = !!id
   }
-  if (id === "people" || page === "settings" || page === "referred" || page === "group" || page === "soon" && PAGES[id]) header.hidden = true
+  if (id === "people" || page === "settings" || page === "referred" || page === "group" || page === "video" || page === "soon" && PAGES[id]) header.hidden = true
   for (const a of nav.children) a.classList.toggle("on", a.hash === (location.hash || "#feed"))
   app.replaceChildren(el("p", { className: "pad", textContent: "Loading..." }))
   try {
     me = data.session.user.id
     frame(await get(db.from("users").select("name,avatar_url").eq("id", me).single()))
     header.classList.toggle("own", page === "user" && id === me)
+    badge()
     for (const a of nav.children) a.classList.toggle("on", a.hash === (location.hash || "#feed"))
     const [f, v] = await Promise.all([get(db.from("creator_follows").select("creator_id").eq("follower_id", me)), get(db.from("saved_items").select("item_id").eq("user_id", me).eq("item_type", "post"))])
     follows = new Set(f.map(r => r.creator_id))
     saves = new Set(v.map(r => String(r.item_id)))
     const paid = await get(db.from("creator_subscriptions").select("creator_id").eq("subscriber_id", me).eq("status", "active").gt("expires_at", new Date().toISOString()))
     subs = new Set(paid.map(r => r.creator_id))
-    const nodes = page === "post" ? await single(id) : page === "user" ? await profile(id) : page === "settings" ? await settings() : page === "referred" ? await referred(id) : page === "chat" ? await (id ? conversation(id) : inbox()) : page === "group" ? await groupChat(id) : page === "soon" && PAGES[id] ? await PAGES[id]() : page === "saved" ? await saved() : page === "soon" && id === "people" ? await directory() : page === "new" ? compose() : page === "soon" ? soon() : await feed()
+    const nodes = page === "post" ? await single(id) : page === "user" ? await profile(id) : page === "settings" ? await settings() : page === "referred" ? await referred(id) : page === "chat" ? await (id ? conversation(id) : inbox()) : page === "group" ? await groupChat(id) : page === "video" ? await reels(id) : page === "soon" && PAGES[id] ? await PAGES[id]() : page === "saved" ? await saved() : page === "soon" && id === "people" ? await directory() : page === "new" ? compose() : page === "soon" ? soon() : await feed()
     if (turn === latest) app.replaceChildren(...nodes.filter(Boolean))
   } catch (e) {
     if (turn === latest) app.replaceChildren(el("p", { className: "pad", textContent: "Could not load. " + e.message }))
